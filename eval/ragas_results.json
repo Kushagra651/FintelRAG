@@ -1,0 +1,122 @@
+{
+  "baseline": {
+    "mode": "baseline",
+    "faithfulness": 0.4842,
+    "answer_relevancy": 0.2667,
+    "context_precision": 0.6019,
+    "context_recall": 0.5504,
+    "avg_latency_s": 3.23,
+    "per_question": [
+      {
+        "question": "What was Palantir's US commercial revenue growth in FY2024?",
+        "answer": "Insufficient context to answer. The context provided does not mention Palantir's US commercial revenue growth in FY2024. It only mentions revenue growth in the year ended December 31, 2025, which is not FY2024. [palantir | mda | chunk_502]",
+        "category": "single_company_factual",
+        "latency": 0.62,
+        "faithfulness": 0.5,
+        "answer_relevancy": 0.3333,
+        "context_precision": 0.3095,
+        "context_recall": 0.5556
+      },
+      {
+        "question": "What was Apple's services revenue in FY2024?",
+        "answer": "Insufficient context to answer. The provided context does not explicitly mention Apple's services revenue in FY2024.",
+        "category": "single_company_factual",
+        "latency": 5.6,
+        "faithfulness": 0.5,
+        "answer_relevancy": 0.0,
+        "context_precision": 0.2,
+        "context_recall": 0.5714
+      },
+      {
+        "question": "What was Microsoft's total cloud revenue in FY2025?",
+        "answer": "Microsoft's total cloud revenue in FY2025 was $168.9 billion [microsoft | financials | chunk_238].",
+        "category": "single_company_factual",
+        "latency": 1.68,
+        "faithfulness": 0.4211,
+        "answer_relevancy": 0.0,
+        "context_precision": 0.5,
+        "context_recall": 0.75
+      },
+      {
+        "question": "What was Microsoft's earnings per share in FY2025?",
+        "answer": "$13.70 [microsoft | financials | chunk_269].",
+        "category": "single_company_factual",
+        "latency": 5.75,
+        "faithfulness": 0.0,
+        "answer_relevancy": 0.25,
+        "context_precision": 1.0,
+        "context_recall": 0.875
+      },
+      {
+        "question": "What was Google's operating income in their most recent fiscal year?",
+        "answer": "Google's operating income in their most recent fiscal year (2025) was $129,039 million [company | section | chunk_216].",
+        "category": "single_company_factual",
+        "latency": 2.52,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.75,
+        "context_precision": 1.0,
+        "context_recall": 0.0
+      }
+    ]
+  },
+  "upgraded": {
+    "mode": "upgraded",
+    "faithfulness": 0.55,
+    "answer_relevancy": 0.2933,
+    "context_precision": 0.7608,
+    "context_recall": 0.2367,
+    "avg_latency_s": 21.79,
+    "per_question": [
+      {
+        "question": "What was Palantir's US commercial revenue growth in FY2024?",
+        "answer": "$777.3 million, or 60%, for the year ended December 31, 2025 compared to 2024 [palantir | financials | chunk_536].",
+        "category": "single_company_factual",
+        "latency": 23.33,
+        "faithfulness": 0.0,
+        "answer_relevancy": 0.6,
+        "context_precision": 1.0,
+        "context_recall": 0.0
+      },
+      {
+        "question": "What was Apple's services revenue in FY2024?",
+        "answer": "$96,169 million [apple | financials | chunk_194].",
+        "category": "single_company_factual",
+        "latency": 23.3,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.6667,
+        "context_precision": 0.9167,
+        "context_recall": 0.3333
+      },
+      {
+        "question": "What was Microsoft's total cloud revenue in FY2025?",
+        "answer": "Microsoft's total cloud revenue in FY2025 is $168.9 billion [microsoft | mda | chunk_195].",
+        "category": "single_company_factual",
+        "latency": 15.49,
+        "faithfulness": 0.0,
+        "answer_relevancy": 0.0,
+        "context_precision": 0.8875,
+        "context_recall": 0.85
+      },
+      {
+        "question": "What was Microsoft's earnings per share in FY2025?",
+        "answer": "$13.64 [microsoft | mda | chunk_211].",
+        "category": "single_company_factual",
+        "latency": 23.4,
+        "faithfulness": 0.75,
+        "answer_relevancy": 0.2,
+        "context_precision": 0.0,
+        "context_recall": 0.0
+      },
+      {
+        "question": "What was Google's operating income in their most recent fiscal year?",
+        "answer": "Google's operating income in their most recent fiscal year (2025) is $129,039 million [company | section | chunk_216].",
+        "category": "single_company_factual",
+        "latency": 23.45,
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.0,
+        "context_precision": 1.0,
+        "context_recall": 0.0
+      }
+    ]
+  }
+}

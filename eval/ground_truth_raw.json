@@ -1,0 +1,77 @@
+[
+  {
+    "question": "What was Palantir total revenue in FY2024?",
+    "company": "palantir",
+    "answer": "Insufficient context to answer. The provided context does not mention Palantir's total revenue for FY2024."
+  },
+  {
+    "question": "What was Palantir US commercial revenue growth in FY2024?",
+    "company": "palantir",
+    "answer": "$777.3 million [palantir | financials | chunk_536]."
+  },
+  {
+    "question": "What was Apple services revenue in FY2024?",
+    "company": "apple",
+    "answer": "$96,169 million [apple | financials | chunk_194]."
+  },
+  {
+    "question": "What was Microsoft total cloud revenue in FY2025?",
+    "company": "microsoft",
+    "answer": "Microsoft Cloud revenue increased 23% to $168.9 billion [microsoft | mda | chunk_195]."
+  },
+  {
+    "question": "What was JP Morgan net income in FY2024?",
+    "company": "jpmorgan",
+    "answer": "Insufficient context to answer. The provided context only includes data for FY2023."
+  },
+  {
+    "question": "What are Palantir key business concentration risks?",
+    "company": "palantir",
+    "answer": "Insufficient context to answer. The provided context does not mention key business concentration risks."
+  },
+  {
+    "question": "What AI-related risks did Microsoft identify in their 10-K?",
+    "company": "microsoft",
+    "answer": "Microsoft identified the following AI-related risks in their 10-K: \n\n- U.S. AI export controls policies, like the AI Diffusion Rule, could increase operational costs, create uncertainty in the continuity of their products, and accelerate sovereignty initiatives among international partners and customers [microsoft | risk_factors | chunk_142].\n- The potential replacement of the recently rescinded AI Diffusion Rule and other potential AI-related rulemakings could adversely affect Microsoft\u2019s business, strategy, and operations [microsoft | risk_factors | chunk_142].\n- Periods of intense diplomatic or armed conflict, such as the ongoing conflict in Ukraine and the Israel-Hamas conflict, could result in new and rapidly evolving sanctions and trade restrictions, which may affect Microsoft's business [microsoft | risk_factors | chunk_142]."
+  },
+  {
+    "question": "What cybersecurity risks did JP Morgan disclose in their 10-K?",
+    "company": "jpmorgan",
+    "answer": "The Firm may not be successful in preventing or mitigating a future cybersecurity incident that could have a material adverse effect on the Firm or its business strategy, results of operations or financial condition [jpmorgan | mda | chunk_786].\n\nThe Firm's Information Security Program includes managing the Firm's global cybersecurity operations centers, providing training, conducting cybersecurity event simulation exercises, implementing the Firm's policies and standards relating to technology risk and cybersecurity management, and enhancing, as needed, the Firm's cybersecurity capabilities [jpmorgan | mda | chunk_787].\n\nThe Firm's Information Security Program includes the following functions: Cyber Operations, which is responsible for implementing and maintaining controls designed to detect and defend the Firm against cyber attacks, and includes a dedicated function for incident response and ongoing monitoring for cybersecurity threats [jpmorgan | mda | chunk_787].\n\nInsufficient context to answer the question about specific cybersecurity risks disclosed by JP Morgan in their 10-K."
+  },
+  {
+    "question": "What regulatory risks did Google highlight in their 10-K?",
+    "company": "google",
+    "answer": "Insufficient context to answer. The provided context mentions \"tters and regulatory fines and settlements\" but does not specify what these are related to. It also mentions \"cybersecurity incidents\" and \"cybersecurity related risks\" but does not provide details on regulatory risks."
+  },
+  {
+    "question": "What macroeconomic risks did Apple disclose in their annual filing?",
+    "company": "apple",
+    "answer": "Apple disclosed exposure to economic risk from interest rates and foreign exchange rates [apple | quantitative_market_risk | chunk_165]."
+  },
+  {
+    "question": "What was Palantir net income margin in FY2024?",
+    "company": "palantir",
+    "answer": "Insufficient context to answer."
+  },
+  {
+    "question": "What was Microsoft earnings per share in FY2025?",
+    "company": "microsoft",
+    "answer": "$11.82 [microsoft | financials | chunk_348]."
+  },
+  {
+    "question": "What was Google operating income in their most recent fiscal year?",
+    "company": "google",
+    "answer": "$129,039 million [company | section | chunk_216]."
+  },
+  {
+    "question": "What was Apple gross margin in FY2024?",
+    "company": "apple",
+    "answer": "$180,683 million [apple | financials | chunk_169]."
+  },
+  {
+    "question": "What was JP Morgan return on equity in FY2024?",
+    "company": "jpmorgan",
+    "answer": "Insufficient context to answer."
+  }
+]

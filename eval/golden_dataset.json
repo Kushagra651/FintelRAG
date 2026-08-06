@@ -1,0 +1,122 @@
+[
+  {
+    "question": "What was Palantir's US commercial revenue growth in FY2024?",
+    "ground_truth": "Revenue from U.S. commercial customers increased $777.3 million, or 60%, for the year ended December 31, 2025 compared to 2024.",
+    "company": "palantir",
+    "category": "single_company_factual"
+  },
+  {
+    "question": "What was Apple's services revenue in FY2024?",
+    "ground_truth": "Apple's services revenue in FY2024 was $96,169 million.",
+    "company": "apple",
+    "category": "single_company_factual"
+  },
+  {
+    "question": "What was Microsoft's total cloud revenue in FY2025?",
+    "ground_truth": "Microsoft Cloud revenue increased 23% to $168.9 billion in fiscal year 2025.",
+    "company": "microsoft",
+    "category": "single_company_factual"
+  },
+  {
+    "question": "What was Microsoft's earnings per share in FY2025?",
+    "ground_truth": "Microsoft's diluted earnings per share in FY2025 was $11.82.",
+    "company": "microsoft",
+    "category": "single_company_factual"
+  },
+  {
+    "question": "What was Google's operating income in their most recent fiscal year?",
+    "ground_truth": "Google's operating income in their most recent fiscal year was $129,039 million.",
+    "company": "google",
+    "category": "single_company_factual"
+  },
+  {
+    "question": "What was Apple's gross margin in FY2024?",
+    "ground_truth": "Apple's gross margin in FY2024 was $180,683 million.",
+    "company": "apple",
+    "category": "single_company_factual"
+  },
+  {
+    "question": "What was Palantir's gross margin percentage in FY2024?",
+    "ground_truth": "Palantir's gross margin was 82% of revenue in FY2024, up from 80% in FY2023.",
+    "company": "palantir",
+    "category": "single_company_factual"
+  },
+  {
+    "question": "What macroeconomic risks did Apple disclose in their annual filing?",
+    "ground_truth": "Apple disclosed exposure to economic risk from interest rates and foreign exchange rates, as well as risks from global economic conditions, political risk, and sovereign risk.",
+    "company": "apple",
+    "category": "risk_factor"
+  },
+  {
+    "question": "What AI-related risks did Microsoft identify in their 10-K?",
+    "ground_truth": "Microsoft identified risks including US AI export controls such as the AI Diffusion Rule increasing operational costs, potential new AI-related rulemakings adversely affecting business strategy, and geopolitical conflicts resulting in new sanctions and trade restrictions affecting AI operations.",
+    "company": "microsoft",
+    "category": "risk_factor"
+  },
+  {
+    "question": "What cybersecurity risks did JP Morgan disclose in their 10-K?",
+    "ground_truth": "JP Morgan disclosed risks including the firm may not be successful in preventing or mitigating a future cybersecurity incident that could have a material adverse effect on the firm. Their Information Security Program manages global cybersecurity operations centers, conducts simulation exercises, and includes a dedicated Cyber Operations function for incident response and ongoing monitoring.",
+    "company": "jpmorgan",
+    "category": "risk_factor"
+  },
+  {
+    "question": "What regulatory and antitrust risks did Google highlight in their 10-K?",
+    "ground_truth": "Google disclosed that the DOJ along with state Attorneys General filed a lawsuit concerning Google's advertising technology practices. Google was directed to cease alleged self-preferencing practices and recognized a charge of $3.5 billion related to these legal matters.",
+    "company": "google",
+    "category": "risk_factor"
+  },
+  {
+    "question": "What are Palantir's key risks related to revenue concentration?",
+    "ground_truth": "Palantir disclosed risks related to customer concentration in both government and commercial segments, macroeconomic conditions impacting customers businesses, and dependence on a limited number of large contracts where loss of key customers could materially impact revenue.",
+    "company": "palantir",
+    "category": "risk_factor"
+  },
+  {
+    "question": "Compare Google and Microsoft cloud revenue in their most recent fiscal year.",
+    "ground_truth": "Microsoft Cloud revenue was $168.9 billion growing 23% in FY2025. Google Cloud revenue was part of Alphabet's overall revenue of approximately $350 billion. Microsoft has significantly larger absolute cloud revenue while both showed strong growth momentum.",
+    "company": "google,microsoft",
+    "category": "cross_company_comparative"
+  },
+  {
+    "question": "Compare Apple and Microsoft's revenue scale in their most recent fiscal year.",
+    "ground_truth": "Apple's gross margin was $180,683 million in FY2024 reflecting its high-margin hardware and services mix. Microsoft Cloud revenue reached $168.9 billion in FY2025 growing 23% year over year, reflecting its shift to cloud and subscription revenue.",
+    "company": "apple,microsoft",
+    "category": "cross_company_comparative"
+  },
+  {
+    "question": "How do Google and JP Morgan differ in their approach to legal and regulatory risk disclosure?",
+    "ground_truth": "Google discloses specific antitrust litigation including DOJ lawsuits over advertising technology and self-preferencing practices with a $3.5 billion charge recognized. JP Morgan discloses cybersecurity and operational risks with specific programs including global cybersecurity operations centers and incident response functions.",
+    "company": "google,jpmorgan",
+    "category": "cross_company_comparative"
+  },
+  {
+    "question": "Compare Palantir and Microsoft's approach to AI risk disclosure.",
+    "ground_truth": "Microsoft discloses AI export control risks including the AI Diffusion Rule and potential new AI rulemakings that could adversely affect operations. Palantir discloses concentration risk in government AI contracts and macroeconomic risks affecting its AI platform customer base.",
+    "company": "palantir,microsoft",
+    "category": "cross_company_comparative"
+  },
+  {
+    "question": "Compare Apple and Google's approach to disclosing macroeconomic and market risks.",
+    "ground_truth": "Apple discloses exposure to interest rate risk and foreign exchange rate risk as primary macroeconomic risks, along with political and sovereign risk. Google discloses legal and regulatory risks from antitrust actions and advertising technology investigations as its primary market risks.",
+    "company": "apple,google",
+    "category": "cross_company_comparative"
+  },
+  {
+    "question": "What was Palantir's revenue breakdown between government and commercial in FY2024?",
+    "ground_truth": "Palantir's gross margin was 82% of revenue in FY2024. US commercial revenue grew 60% with $777.3 million increase, reflecting strong AIP platform adoption in the commercial segment alongside its government revenue base.",
+    "company": "palantir",
+    "category": "financial_metric"
+  },
+  {
+    "question": "What was JP Morgan's goodwill impairment testing approach in FY2024?",
+    "ground_truth": "JP Morgan applies significant judgment when testing goodwill for impairment. Management uses short-term business outlook assumptions and best estimates of long-term growth and return on equity. Where possible the firm uses third-party and peer data to support impairment testing assumptions.",
+    "company": "jpmorgan",
+    "category": "financial_metric"
+  },
+  {
+    "question": "What was Google's legal charge related to advertising technology in their most recent filing?",
+    "ground_truth": "Google recognized a charge of $3.5 billion related to advertising technology legal matters. The DOJ along with state Attorneys General filed a lawsuit concerning Google's advertising technology practices and Google was directed to cease alleged self-preferencing practices.",
+    "company": "google",
+    "category": "financial_metric"
+  }
+]

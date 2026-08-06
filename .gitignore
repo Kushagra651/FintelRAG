@@ -1,0 +1,15 @@
+# Virtual Environment
+venv/
+
+# Environment Variables
+.env
+
+# Python Cache
+__pycache__/
+*.py[cod]
+
+# BM25 Cache
+bm25_corpus.pkl
+
+# Qdrant Database
+qdrant_data/
