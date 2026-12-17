@@ -1,7 +1,14 @@
 import re
 import streamlit as st
 
-from config import GROQ_MODEL, GROQ_SYNTHESIS_MODEL, LLM_MODEL
+from config import (
+    COMPANY_LABELS as CONFIG_COMPANY_LABELS,
+    COMPANY_LIST,
+    GROQ_MODEL,
+    GROQ_SYNTHESIS_MODEL,
+    LLM_MODEL,
+    RERANKER_TOP_K,
+)
 from retrieval import RAGRetrieval
 
 st.set_page_config(
@@ -171,10 +178,10 @@ _use_groq_init = st.sidebar.checkbox(
 rag   = _init_rag(_use_groq_init)
 stats = rag.qdrant.get_stats()
 
-COMPANIES = ["palantir", "google", "microsoft", "apple", "jpmorgan"]
+COMPANIES = list(COMPANY_LIST)
 COMPANY_LABELS = {
-    "palantir": "Palantir", "google": "Google",
-    "microsoft": "Microsoft", "apple": "Apple", "jpmorgan": "JP Morgan"
+    c: CONFIG_COMPANY_LABELS.get(c, c.replace("_", " ").title())
+    for c in COMPANIES
 }
 
 
@@ -218,7 +225,7 @@ with st.sidebar:
 
     st.markdown('<div class="nav-label">Display</div>', unsafe_allow_html=True)
     top_k = st.slider("Candidates before rerank", 5, 20, 8, step=1,
-        help="Hybrid search retrieves this many; reranker selects top 3")
+        help=f"Hybrid search retrieves this many; reranker selects top {RERANKER_TOP_K}")
     show_sources = st.checkbox("Show source chunks", value=True)
     show_routing = st.checkbox("Show query routing", value=True)
 
@@ -226,13 +233,13 @@ with st.sidebar:
     st.markdown(f'''
     <div class="stat-pill" style="width:100%">
         <div class="stat-pill-value">{stats["total_points"]:,}</div>
-        <div class="stat-pill-label">Chunks indexed · 5 filings</div>
+        <div class="stat-pill-label">Chunks indexed · {len(COMPANIES)} filings</div>
     </div>
     ''', unsafe_allow_html=True)
     st.markdown('''
     <div style="font-size:11px;color:#334155;line-height:1.8;padding:8px 0">
-        PLTR · GOOGL · MSFT · AAPL · JPM<br>
-        10-K filings · FY2024–2025<br>
+        PLTR · GOOGL · MSFT · AAPL · JPM · AMZN<br>
+        10-K filings · FY2023–2025<br>
         nomic-embed-text · 768-dim<br>
         Hybrid BM25+dense · RRF · LLM rerank
     </div>
@@ -243,7 +250,7 @@ with st.sidebar:
 st.markdown(f'''
 <div class="hero">
     <div class="hero-eyebrow">SEC 10-K Intelligence · Privacy-First</div>
-    <div class="hero-title">Ask anything across<br><strong>five annual reports.</strong></div>
+    <div class="hero-title">Ask anything across<br><strong>{len(COMPANIES)} annual reports.</strong></div>
     <div class="hero-desc">
         Section-aware chunking over {stats["total_points"]:,} chunks — BM25 catches exact
         financial terms, dense embeddings handle semantics, RRF fuses both signals,
@@ -255,7 +262,7 @@ st.markdown(f'''
             <div class="stat-pill-label">Chunks indexed</div>
         </div>
         <div class="stat-pill">
-            <div class="stat-pill-value">5</div>
+            <div class="stat-pill-value">{len(COMPANIES)}</div>
             <div class="stat-pill-label">10-K filings</div>
         </div>
         <div class="stat-pill">
@@ -321,7 +328,8 @@ def _render_citations(text: str) -> str:
 def _company_color(company: str) -> str:
     return {
         "palantir": "#38BDF8", "google": "#4ADE80",
-        "microsoft": "#A78BFA", "apple": "#F472B6", "jpmorgan": "#FB923C"
+        "microsoft": "#A78BFA", "apple": "#F472B6",
+        "jpmorgan": "#FB923C", "amazon": "#FBBF24"
     }.get(company.lower(), "#94A3B8")
 
 
@@ -411,7 +419,7 @@ if run and query.strip():
             <div class="latency-value">{lat.get("gen","—")}s</div>
         </div>
         <div style="margin-left:auto;font-size:10px;color:#1E2530">
-            chunks {len(result.get("chunks_used", result.get("sources",[])))} · top_k {top_k} → rerank 3
+            chunks {len(result.get("chunks_used", result.get("sources",[])))} · top_k {top_k} → rerank {RERANKER_TOP_K}
         </div>
     </div>
     ''', unsafe_allow_html=True)

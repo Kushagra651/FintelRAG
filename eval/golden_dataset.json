@@ -1,122 +1,352 @@
 [
   {
-    "question": "What was Palantir's US commercial revenue growth in FY2024?",
-    "ground_truth": "Revenue from U.S. commercial customers increased $777.3 million, or 60%, for the year ended December 31, 2025 compared to 2024.",
+    "question": "What was Palantir's U.S. commercial revenue and growth rate in FY2025?",
+    "ground_truth": "Palantir's revenue from U.S. commercial customers was $1.5 billion for the year ended December 31, 2025 compared to $702.3 million in 2024, representing a 109% increase (while total commercial revenue increased $777.3 million, or 60%).",
     "company": "palantir",
-    "category": "single_company_factual"
+    "category": "single_company_factual",
+    "expected_terms": ["1.5 billion", "702.3", "109%"]
   },
   {
     "question": "What was Apple's services revenue in FY2024?",
-    "ground_truth": "Apple's services revenue in FY2024 was $96,169 million.",
+    "ground_truth": "Apple's Services net sales in FY2024 were $96,169 million, up 13% from $85,200 million in FY2023.",
     "company": "apple",
-    "category": "single_company_factual"
+    "category": "single_company_factual",
+    "expected_terms": ["96,169"]
   },
   {
     "question": "What was Microsoft's total cloud revenue in FY2025?",
-    "ground_truth": "Microsoft Cloud revenue increased 23% to $168.9 billion in fiscal year 2025.",
+    "ground_truth": "Microsoft Cloud revenue increased 23% to $168.9 billion in fiscal year 2025, compared to $137.7 billion in fiscal year 2024.",
     "company": "microsoft",
-    "category": "single_company_factual"
+    "category": "single_company_factual",
+    "expected_terms": ["168.9"]
   },
   {
-    "question": "What was Microsoft's earnings per share in FY2025?",
-    "ground_truth": "Microsoft's diluted earnings per share in FY2025 was $11.82.",
+    "question": "What was Microsoft's diluted earnings per share in FY2025?",
+    "ground_truth": "Microsoft's diluted earnings per share in FY2025 was $13.64 (up 16% from $11.80 in FY2024), while basic earnings per share was $13.70.",
     "company": "microsoft",
-    "category": "single_company_factual"
+    "category": "single_company_factual",
+    "expected_terms": ["13.64"]
   },
   {
-    "question": "What was Google's operating income in their most recent fiscal year?",
-    "ground_truth": "Google's operating income in their most recent fiscal year was $129,039 million.",
+    "question": "What was Google's operating income in FY2025?",
+    "ground_truth": "Alphabet's (Google's) total operating income in FY2025 was $129,039 million, up 15% from $112,390 million in FY2024.",
     "company": "google",
-    "category": "single_company_factual"
+    "category": "single_company_factual",
+    "expected_terms": ["129,039"]
   },
   {
-    "question": "What was Apple's gross margin in FY2024?",
-    "ground_truth": "Apple's gross margin in FY2024 was $180,683 million.",
+    "question": "What was Apple's total gross margin and gross margin percentage in FY2024?",
+    "ground_truth": "Apple's total gross margin in FY2024 was $180,683 million, representing a total gross margin percentage of 46.2% (up from $169,148 million or 44.1% in FY2023).",
     "company": "apple",
-    "category": "single_company_factual"
+    "category": "single_company_factual",
+    "expected_terms": ["180,683"]
   },
   {
-    "question": "What was Palantir's gross margin percentage in FY2024?",
-    "ground_truth": "Palantir's gross margin was 82% of revenue in FY2024, up from 80% in FY2023.",
-    "company": "palantir",
-    "category": "single_company_factual"
+    "question": "What was Amazon's total net sales and AWS revenue growth in FY2025?",
+    "ground_truth": "Amazon's total net sales in FY2025 were $716,924 million (up from $637,959 million in FY2024), and AWS revenue increased 20% year-over-year from $107,556 million ($108 billion) to $128,725 million ($129 billion).",
+    "company": "amazon",
+    "category": "single_company_factual",
+    "expected_terms": ["716,924", "20%"]
   },
   {
-    "question": "What macroeconomic risks did Apple disclose in their annual filing?",
-    "ground_truth": "Apple disclosed exposure to economic risk from interest rates and foreign exchange rates, as well as risks from global economic conditions, political risk, and sovereign risk.",
+    "question": "What macroeconomic risks did Apple disclose in their FY2024 10-K?",
+    "ground_truth": "Apple disclosed that adverse macroeconomic conditions—including slow growth or recession, high unemployment, inflation, tighter credit, higher interest rates, and foreign exchange / currency fluctuations—can negatively impact consumer confidence, spending, and demand for Apple's products and services.",
     "company": "apple",
-    "category": "risk_factor"
+    "category": "risk_factor",
+    "expected_terms": ["interest rates", "inflation", "currency", "foreign exchange"]
   },
   {
-    "question": "What AI-related risks did Microsoft identify in their 10-K?",
-    "ground_truth": "Microsoft identified risks including US AI export controls such as the AI Diffusion Rule increasing operational costs, potential new AI-related rulemakings adversely affecting business strategy, and geopolitical conflicts resulting in new sanctions and trade restrictions affecting AI operations.",
+    "question": "What AI export control and regulatory risks did Microsoft identify in their FY2025 10-K?",
+    "ground_truth": "Microsoft identified risks from shifting U.S. tariff and AI export control policies such as the AI Diffusion Rule and potential replacement AI-related rulemakings, which could increase operational costs, create product continuity uncertainty, and accelerate international sovereignty initiatives.",
     "company": "microsoft",
-    "category": "risk_factor"
+    "category": "risk_factor",
+    "expected_terms": ["ai diffusion", "export"]
   },
   {
-    "question": "What cybersecurity risks did JP Morgan disclose in their 10-K?",
-    "ground_truth": "JP Morgan disclosed risks including the firm may not be successful in preventing or mitigating a future cybersecurity incident that could have a material adverse effect on the firm. Their Information Security Program manages global cybersecurity operations centers, conducts simulation exercises, and includes a dedicated Cyber Operations function for incident response and ongoing monitoring.",
+    "question": "What cybersecurity risk management functions did JP Morgan disclose in their 10-K?",
+    "ground_truth": "JP Morgan disclosed that its Information Security Program includes a Cyber Operations function responsible for controls to detect and defend against cyber attacks, incident response, and ongoing monitoring for cybersecurity threats and vulnerabilities, including among third-party suppliers.",
     "company": "jpmorgan",
-    "category": "risk_factor"
+    "category": "risk_factor",
+    "expected_terms": ["cybersecurity", "cyber operations", "information security", "incident"]
   },
   {
-    "question": "What regulatory and antitrust risks did Google highlight in their 10-K?",
-    "ground_truth": "Google disclosed that the DOJ along with state Attorneys General filed a lawsuit concerning Google's advertising technology practices. Google was directed to cease alleged self-preferencing practices and recognized a charge of $3.5 billion related to these legal matters.",
+    "question": "What regulatory and antitrust lawsuits did Google highlight in their FY2025 10-K?",
+    "ground_truth": "Google disclosed antitrust lawsuits by the DOJ and state Attorneys General concerning Search distribution (with a final judgment entered in December 2025 imposing distribution remedies) and advertising technology (with an April 2025 ruling finding publisher tools unfairly excluded rivals), as well as a $3.5 billion European Commission fine accrued in Q3 2025.",
     "company": "google",
-    "category": "risk_factor"
+    "category": "risk_factor",
+    "expected_terms": ["antitrust", "advertising technology", "doj"]
   },
   {
-    "question": "What are Palantir's key risks related to revenue concentration?",
-    "ground_truth": "Palantir disclosed risks related to customer concentration in both government and commercial segments, macroeconomic conditions impacting customers businesses, and dependence on a limited number of large contracts where loss of key customers could materially impact revenue.",
+    "question": "What are Palantir's key risks and metrics related to customer revenue concentration?",
+    "ground_truth": "Palantir disclosed that a limited number of customers account for a substantial portion of its revenue, with average revenue from its top twenty customers reaching $93.9 million in the trailing twelve months ended December 31, 2025 (up from $64.6 million in 2024), alongside long and unpredictable sales cycles and risk of not realizing full contract deal value.",
     "company": "palantir",
-    "category": "risk_factor"
+    "category": "risk_factor",
+    "expected_terms": ["limited number of customers", "93.9 million", "top twenty"]
   },
   {
-    "question": "Compare Google and Microsoft cloud revenue in their most recent fiscal year.",
-    "ground_truth": "Microsoft Cloud revenue was $168.9 billion growing 23% in FY2025. Google Cloud revenue was part of Alphabet's overall revenue of approximately $350 billion. Microsoft has significantly larger absolute cloud revenue while both showed strong growth momentum.",
+    "question": "Compare Google Cloud and Microsoft Cloud revenue in FY2025.",
+    "ground_truth": "In FY2025, Microsoft Cloud revenue was $168.9 billion (growing 23% from $137.7 billion in FY2024), whereas Google Cloud revenue was $58,705 million ($58.7 billion, growing from $43,229 million in FY2024). Microsoft Cloud generates nearly three times Google Cloud's revenue while both segments posted strong double-digit growth.",
     "company": "google,microsoft",
-    "category": "cross_company_comparative"
+    "category": "cross_company_comparative",
+    "expected_terms": ["58,705", "168.9"]
   },
   {
-    "question": "Compare Apple and Microsoft's revenue scale in their most recent fiscal year.",
-    "ground_truth": "Apple's gross margin was $180,683 million in FY2024 reflecting its high-margin hardware and services mix. Microsoft Cloud revenue reached $168.9 billion in FY2025 growing 23% year over year, reflecting its shift to cloud and subscription revenue.",
+    "question": "Compare Apple's FY2024 total net sales with Microsoft's FY2025 total revenue.",
+    "ground_truth": "Apple reported total net sales of $391,035 million in FY2024 ($294,866 million from Products and $96,169 million from Services), compared with Microsoft's total revenue of $281,724 million in FY2025 (up 15% from $245,122 million in FY2024).",
     "company": "apple,microsoft",
-    "category": "cross_company_comparative"
+    "category": "cross_company_comparative",
+    "expected_terms": ["391,035", "281,724"]
   },
   {
-    "question": "How do Google and JP Morgan differ in their approach to legal and regulatory risk disclosure?",
-    "ground_truth": "Google discloses specific antitrust litigation including DOJ lawsuits over advertising technology and self-preferencing practices with a $3.5 billion charge recognized. JP Morgan discloses cybersecurity and operational risks with specific programs including global cybersecurity operations centers and incident response functions.",
-    "company": "google,jpmorgan",
-    "category": "cross_company_comparative"
+    "question": "Compare Amazon AWS and Google Cloud revenue performance in FY2025.",
+    "ground_truth": "In FY2025, Amazon's AWS revenue grew 20% year-over-year from $107,556 million ($108 billion) to $128,725 million ($129 billion), while Google Cloud revenue grew by $15.5 billion (36%) from $43,229 million in FY2024 to $58,705 million ($58.7 billion) in FY2025.",
+    "company": "amazon,google",
+    "category": "cross_company_comparative",
+    "expected_terms": ["58,705", "20%"]
   },
   {
-    "question": "Compare Palantir and Microsoft's approach to AI risk disclosure.",
-    "ground_truth": "Microsoft discloses AI export control risks including the AI Diffusion Rule and potential new AI rulemakings that could adversely affect operations. Palantir discloses concentration risk in government AI contracts and macroeconomic risks affecting its AI platform customer base.",
+    "question": "Compare Palantir and Microsoft's disclosures regarding AI adoption and AI-related risks.",
+    "ground_truth": "Palantir highlights commercial and government adoption of its Artificial Intelligence Platform (AIP) alongside customer concentration and contract realization risks, whereas Microsoft highlights shifting U.S. AI export controls such as the AI Diffusion Rule and potential AI rulemakings increasing operational costs and sovereignty pressures.",
     "company": "palantir,microsoft",
-    "category": "cross_company_comparative"
+    "category": "cross_company_comparative",
+    "expected_terms": ["aip", "ai diffusion"]
   },
   {
-    "question": "Compare Apple and Google's approach to disclosing macroeconomic and market risks.",
-    "ground_truth": "Apple discloses exposure to interest rate risk and foreign exchange rate risk as primary macroeconomic risks, along with political and sovereign risk. Google discloses legal and regulatory risks from antitrust actions and advertising technology investigations as its primary market risks.",
+    "question": "Compare Apple and Google's primary macroeconomic and regulatory risk disclosures.",
+    "ground_truth": "Apple emphasizes macroeconomic risks including inflation, higher interest rates, tighter credit, and foreign exchange fluctuations affecting consumer hardware and services demand, while Google emphasizes antitrust litigation and regulatory remedies from the DOJ, state Attorneys General, and European Commission impacting Search and advertising technology.",
     "company": "apple,google",
-    "category": "cross_company_comparative"
+    "category": "cross_company_comparative",
+    "expected_terms": ["interest rates", "antitrust"]
   },
   {
-    "question": "What was Palantir's revenue breakdown between government and commercial in FY2024?",
-    "ground_truth": "Palantir's gross margin was 82% of revenue in FY2024. US commercial revenue grew 60% with $777.3 million increase, reflecting strong AIP platform adoption in the commercial segment alongside its government revenue base.",
+    "question": "What was Palantir's revenue breakdown between government and commercial segments in FY2025 and FY2024?",
+    "ground_truth": "In FY2025, Palantir generated $2,402,287 thousand ($2.40 billion) in government revenue and $2,073,159 thousand ($2.07 billion) in commercial revenue, compared to $1,569,605 thousand in government revenue and $1,295,902 thousand in commercial revenue in FY2024.",
     "company": "palantir",
-    "category": "financial_metric"
+    "category": "financial_metric",
+    "expected_terms": ["2,402,287", "2,073,159"]
   },
   {
-    "question": "What was JP Morgan's goodwill impairment testing approach in FY2024?",
-    "ground_truth": "JP Morgan applies significant judgment when testing goodwill for impairment. Management uses short-term business outlook assumptions and best estimates of long-term growth and return on equity. Where possible the firm uses third-party and peer data to support impairment testing assumptions.",
+    "question": "What was JP Morgan's goodwill impairment testing methodology and conclusion in FY2023?",
+    "ground_truth": "JP Morgan allocates goodwill to reporting units and tests for impairment by comparing each reporting unit's current fair value with its carrying value, reviewing economic conditions, estimated market cost of equity, actual business results, and projections. JPMorgan concluded that goodwill was not impaired as of December 31, 2023.",
     "company": "jpmorgan",
-    "category": "financial_metric"
+    "category": "financial_metric",
+    "expected_terms": ["goodwill", "reporting unit", "not impaired"]
   },
   {
-    "question": "What was Google's legal charge related to advertising technology in their most recent filing?",
-    "ground_truth": "Google recognized a charge of $3.5 billion related to advertising technology legal matters. The DOJ along with state Attorneys General filed a lawsuit concerning Google's advertising technology practices and Google was directed to cease alleged self-preferencing practices.",
+    "question": "What was Palantir's GAAP gross margin percentage in FY2025 compared to FY2024?",
+    "ground_truth": "In FY2025, Palantir's gross profit was $3.7 billion ($3,686,269 thousand), reflecting a GAAP gross margin of 82% (or 84% excluding stock-based compensation), up from $2.3 billion ($2,299,517 thousand) or a GAAP gross margin of 80% (83% excluding stock-based compensation) in FY2024.",
+    "company": "palantir",
+    "category": "financial_metric",
+    "expected_terms": ["82%", "80%"]
+  },
+  {
+    "question": "What was Palantir's total revenue and year-over-year revenue growth percentage in FY2025?",
+    "ground_truth": "Palantir's total revenue in FY2025 was $4,475,446 thousand ($4.48 billion), up 56% (or $1,609,939 thousand) from $2,865,507 thousand in FY2024.",
+    "company": "palantir",
+    "category": "single_company_factual",
+    "expected_terms": ["4,475,446", "56%"]
+  },
+  {
+    "question": "What was Palantir's total remaining deal value as of December 31, 2025 across commercial and government contracts?",
+    "ground_truth": "As of December 31, 2025, Palantir's total remaining deal value was $11.2 billion, consisting of $6.8 billion from commercial customer contracts and $4.4 billion from government contracts.",
+    "company": "palantir",
+    "category": "single_company_factual",
+    "expected_terms": ["11.2 billion", "6.8 billion", "4.4 billion"]
+  },
+  {
+    "question": "What were Alphabet's total consolidated revenues and diluted net income per share in FY2025?",
+    "ground_truth": "Alphabet reported consolidated revenues of $402,836 million ($402.8 billion) in FY2025, up 15% from $350,018 million in FY2024, and diluted net income per share of $10.81 (up 34% from $8.04 in FY2024).",
     "company": "google",
-    "category": "financial_metric"
+    "category": "single_company_factual",
+    "expected_terms": ["402,836", "10.81"]
+  },
+  {
+    "question": "How much revenue did Google Search & other and YouTube ads generate in FY2025?",
+    "ground_truth": "In FY2025, Google Search & other generated $224,532 million (up from $198,084 million in FY2024) and YouTube ads generated $40,367 million (up from $36,147 million in FY2024).",
+    "company": "google",
+    "category": "single_company_factual",
+    "expected_terms": ["224,532", "40,367"]
+  },
+  {
+    "question": "What were Microsoft's total revenue, operating income, and GAAP net income in FY2025?",
+    "ground_truth": "In FY2025, Microsoft reported total revenue of $281,724 million (up 15% from $245,122 million), operating income of $128,528 million (up 17% from $109,433 million), and GAAP net income of $101,832 million (up 16% from $88,136 million).",
+    "company": "microsoft",
+    "category": "single_company_factual",
+    "expected_terms": ["281,724", "128,528", "101,832"]
+  },
+  {
+    "question": "What were Apple's iPhone, Mac, and iPad net sales in FY2024?",
+    "ground_truth": "In FY2024, Apple reported iPhone net sales of $201,183 million, Mac net sales of $29,984 million (up 2%), and iPad net sales of $26,694 million (down 6%).",
+    "company": "apple",
+    "category": "single_company_factual",
+    "expected_terms": ["201,183", "29,984", "26,694"]
+  },
+  {
+    "question": "What were Amazon's North America and International segment net sales in FY2025?",
+    "ground_truth": "In FY2025, Amazon's North America net sales increased 10% year-over-year to $426,305 million ($426 billion, up from $387,497 million in FY2024) and International net sales increased 13% to $161,894 million ($162 billion, up from $142,906 million in FY2024).",
+    "company": "amazon",
+    "category": "single_company_factual",
+    "expected_terms": ["426,305", "161,894"]
+  },
+  {
+    "question": "What were JP Morgan's total net revenue, GAAP net income, and diluted earnings per share in FY2023?",
+    "ground_truth": "In FY2023, JP Morgan reported total net revenue of $158,104 million (up from $128,695 million in FY2022), GAAP net income of $49,552 million (up from $37,676 million in FY2022), and diluted earnings per share of $16.23 (basic EPS of $16.25).",
+    "company": "jpmorgan",
+    "category": "single_company_factual",
+    "expected_terms": ["158,104", "49,552", "16.23"]
+  },
+  {
+    "question": "What were Palantir's GAAP income from operations and GAAP net income in FY2025 compared to FY2024?",
+    "ground_truth": "In FY2025, Palantir's GAAP income from operations was $1,414,015 thousand (up from $310,403 thousand in FY2024) and GAAP net income was $1,634,644 thousand ($1,625,033 thousand attributable to common stockholders), up from $467,918 thousand in FY2024.",
+    "company": "palantir",
+    "category": "financial_metric",
+    "expected_terms": ["1,414,015", "1,634,644"]
+  },
+  {
+    "question": "How much cash, cash equivalents, and marketable securities did Palantir report on its balance sheet as of December 31, 2025?",
+    "ground_truth": "As of December 31, 2025, Palantir reported $1,423,796 thousand in cash and cash equivalents and $5,753,247 thousand in marketable securities, within total current assets of $8,358,174 thousand.",
+    "company": "palantir",
+    "category": "financial_metric",
+    "expected_terms": ["1,423,796", "5,753,247"]
+  },
+  {
+    "question": "What were Palantir's research and development and sales and marketing expenses in FY2025?",
+    "ground_truth": "In FY2025, Palantir's research and development expense was $557,677 thousand (compared to $507,878 thousand in FY2024) and sales and marketing expense was $1,056,859 thousand (compared to $887,755 thousand in FY2024).",
+    "company": "palantir",
+    "category": "financial_metric",
+    "expected_terms": ["557,677", "1,056,859"]
+  },
+  {
+    "question": "What were Alphabet's research and development expenses and GAAP net income in FY2025?",
+    "ground_truth": "In FY2025, Alphabet's research and development expenses were $61,087 million (up from $49,326 million in FY2024) and GAAP net income was $132,170 million (up 32% from $100,118 million in FY2024).",
+    "company": "google",
+    "category": "financial_metric",
+    "expected_terms": ["61,087", "132,170"]
+  },
+  {
+    "question": "What were Microsoft's research and development expenses and total gross margin in FY2025?",
+    "ground_truth": "In FY2025, Microsoft's research and development expenses were $32,488 million (up from $29,510 million in FY2024) and total gross margin was $193,893 million (up 13% from $171,008 million in FY2024).",
+    "company": "microsoft",
+    "category": "financial_metric",
+    "expected_terms": ["32,488", "193,893"]
+  },
+  {
+    "question": "What were Apple's research and development expenses, operating income, and GAAP net income in FY2024?",
+    "ground_truth": "In FY2024, Apple reported research and development expense of $31,370 million, operating income of $123,216 million, and GAAP net income of $93,736 million (diluted earnings per share of $6.08).",
+    "company": "apple",
+    "category": "financial_metric",
+    "expected_terms": ["31,370", "123,216", "93,736"]
+  },
+  {
+    "question": "What was Apple's geographic net sales breakdown across the Americas, Europe, and Greater China in FY2024?",
+    "ground_truth": "In FY2024, Apple reported net sales of $167,045 million in the Americas (up 3%), $101,328 million in Europe (up 7%), and $66,952 million in Greater China (down 8% from $72,559 million in FY2023), alongside $25,052 million in Japan and $30,658 million in Rest of Asia Pacific.",
+    "company": "apple",
+    "category": "financial_metric",
+    "expected_terms": ["167,045", "101,328", "66,952"]
+  },
+  {
+    "question": "What was Amazon's GAAP net income in FY2025 compared to FY2024 and FY2023?",
+    "ground_truth": "Amazon's GAAP net income in FY2025 was $77,670 million, up from $59,248 million in FY2024 and $30,425 million in FY2023.",
+    "company": "amazon",
+    "category": "financial_metric",
+    "expected_terms": ["77,670", "59,248"]
+  },
+  {
+    "question": "What were JP Morgan's Common Equity Tier 1 (CET1) capital ratio, total assets, and total deposits at year-end FY2023?",
+    "ground_truth": "At year-end FY2023, JP Morgan reported a Common Equity Tier 1 (CET1) capital ratio of 15.0% (up from 13.2% in FY2022), period-end total assets of $3,875,393 million, and total deposits of $2,400,688 million.",
+    "company": "jpmorgan",
+    "category": "financial_metric",
+    "expected_terms": ["15.0", "3,875,393", "2,400,688"]
+  },
+  {
+    "question": "What were JP Morgan's provision for credit losses and pre-provision profit in FY2023 compared to FY2022?",
+    "ground_truth": "In FY2023, JP Morgan recorded a provision for credit losses of $9,320 million (compared to $6,389 million in FY2022) and pre-provision profit of $70,932 million (up from $52,555 million in FY2022).",
+    "company": "jpmorgan",
+    "category": "financial_metric",
+    "expected_terms": ["9,320", "70,932"]
+  },
+  {
+    "question": "What contract termination and federal option risks did Palantir disclose regarding its government remaining deal value?",
+    "ground_truth": "Palantir disclosed that many government and commercial contracts include termination for convenience provisions and that the U.S. federal government is prohibited from exercising contract options more than one year in advance, creating risk that total remaining deal value may not convert into realized revenue.",
+    "company": "palantir",
+    "category": "risk_factor",
+    "expected_terms": ["termination for convenience", "one year"]
+  },
+  {
+    "question": "What advertising revenue concentration and AI disruption risks did Alphabet disclose in their FY2025 10-K?",
+    "ground_truth": "Alphabet disclosed that it generated more than 70% of total revenues from online advertising in 2025, that advertisers and distribution partners can terminate contracts at any time, and that AI is rapidly reshaping online ad delivery and formats with no assurance Alphabet will adapt competitively.",
+    "company": "google",
+    "category": "risk_factor",
+    "expected_terms": ["70%", "online advertising"]
+  },
+  {
+    "question": "What strategic partnership and acquisition integration risks did Microsoft disclose in connection with OpenAI and other transactions?",
+    "ground_truth": "Microsoft highlighted its OpenAI strategic partnership alongside risks from acquisitions and strategic arrangements, including unsatisfactory return on investment, new compliance obligations, difficulties integrating and retaining employees and technology, and potential distraction from core strategy.",
+    "company": "microsoft",
+    "category": "risk_factor",
+    "expected_terms": ["openai", "compliance"]
+  },
+  {
+    "question": "What factors drove the decrease in Apple's Greater China net sales during FY2024?",
+    "ground_truth": "Apple disclosed that Greater China net sales decreased 8% in FY2024 (from $72,559 million to $66,952 million) primarily due to lower net sales of iPhone and iPad as well as weakness in the renminbi relative to the U.S. dollar.",
+    "company": "apple",
+    "category": "risk_factor",
+    "expected_terms": ["greater china", "iphone", "renminbi"]
+  },
+  {
+    "question": "What AWS AI platform services, custom silicon, and fulfillment center robotics scale did Amazon highlight in their FY2025 filing?",
+    "ground_truth": "Amazon highlighted AWS AI capabilities including SageMaker for model-building, Bedrock for frontier model inference, Trainium custom silicon for lower-cost inference, and Strands for agent-building, alongside operating over one million robots in fulfillment centers for stowing, picking, sorting, and transport.",
+    "company": "amazon",
+    "category": "risk_factor",
+    "expected_terms": ["bedrock", "trainium", "sagemaker"]
+  },
+  {
+    "question": "What First Republic acquisition details and interest-rate risks to net interest income did JP Morgan disclose in their FY2023 10-K?",
+    "ground_truth": "JP Morgan disclosed acquiring certain assets and assuming certain liabilities of First Republic Bank from the FDIC, and warned that rapid central-bank interest rate changes could misalign short-term and long-term borrowing pricing, lower net interest income, reduce market liquidity, and raise funding costs.",
+    "company": "jpmorgan",
+    "category": "risk_factor",
+    "expected_terms": ["first republic", "fdic", "net interest income"]
+  },
+  {
+    "question": "Compare Alphabet's and Microsoft's research and development expenses in FY2025.",
+    "ground_truth": "In FY2025, Alphabet spent $61,087 million on research and development (up from $49,326 million in FY2024), nearly double Microsoft's FY2025 research and development expense of $32,488 million (up from $29,510 million in FY2024).",
+    "company": "google,microsoft",
+    "category": "cross_company_comparative",
+    "expected_terms": ["61,087", "32,488"]
+  },
+  {
+    "question": "Compare Amazon's and Alphabet's total consolidated revenues and GAAP net income in FY2025.",
+    "ground_truth": "In FY2025, Amazon generated higher consolidated net sales of $716,924 million compared to Alphabet's consolidated revenues of $402,836 million, whereas Alphabet achieved higher GAAP net income of $132,170 million compared to Amazon's GAAP net income of $77,670 million.",
+    "company": "amazon,google",
+    "category": "cross_company_comparative",
+    "expected_terms": ["716,924", "402,836", "132,170", "77,670"]
+  },
+  {
+    "question": "Compare Apple's FY2024 operating income and R&D spending with Microsoft's FY2025 operating income and R&D spending.",
+    "ground_truth": "Apple reported FY2024 operating income of $123,216 million and research and development expense of $31,370 million, closely matching Microsoft's slightly higher FY2025 operating income of $128,528 million and research and development expense of $32,488 million.",
+    "company": "apple,microsoft",
+    "category": "cross_company_comparative",
+    "expected_terms": ["123,216", "31,370", "128,528", "32,488"]
+  },
+  {
+    "question": "Compare Palantir's and Alphabet's year-over-year total revenue growth rates in FY2025.",
+    "ground_truth": "In FY2025, Palantir grew total revenue by 56% year-over-year (from $2,865,507 thousand to $4,475,446 thousand), significantly outpacing Alphabet's 15% year-over-year consolidated revenue growth rate (from $350,018 million to $402,836 million) off a much larger revenue base.",
+    "company": "palantir,google",
+    "category": "cross_company_comparative",
+    "expected_terms": ["56%", "4,475,446", "15%", "402,836"]
+  },
+  {
+    "question": "Compare JP Morgan's FY2023 GAAP net income with Microsoft's FY2025 GAAP net income.",
+    "ground_truth": "Microsoft generated $101,832 million in GAAP net income in FY2025 (up 16% from $88,136 million in FY2024), more than double JP Morgan's FY2023 GAAP net income of $49,552 million (up from $37,676 million in FY2022).",
+    "company": "jpmorgan,microsoft",
+    "category": "cross_company_comparative",
+    "expected_terms": ["101,832", "49,552"]
+  },
+  {
+    "question": "Compare Amazon AWS and Microsoft Cloud revenue scale and growth rates in FY2025.",
+    "ground_truth": "In FY2025, Microsoft Cloud generated $168.9 billion in revenue with 23% year-over-year growth (up from $137.7 billion in FY2024), whereas Amazon AWS generated $128,725 million ($129 billion) in revenue with 20% year-over-year growth (up from $107,556 million / $108 billion in FY2024).",
+    "company": "amazon,microsoft",
+    "category": "cross_company_comparative",
+    "expected_terms": ["168.9", "23%", "20%"]
   }
 ]

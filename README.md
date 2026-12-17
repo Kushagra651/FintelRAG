@@ -1,22 +1,34 @@
 # FintelRAG — Financial Document Intelligence Platform
 
-> Privacy-first RAG system over SEC 10-K filings. Section-aware chunking, hybrid BM25+dense retrieval with RRF fusion, and LLM-based reranking — all running locally with no financial data leaving the machine.
+> Privacy-first RAG system over SEC 10-K filings. Section-aware & table-preserving chunking, dynamic company query routing, hybrid BM25+dense retrieval with RRF fusion, hybrid LLM + lexical/fiscal-year reranking, and deterministic citation grounding — running locally over Qdrant and Ollama with zero cloud document storage.
 
 ---
 
-## Before vs After — DeepEval Results (LLM-judged, 20 QA pairs)
+## Before vs After — 50-Question SEC 10-K Benchmark (`eval/ragas_results.json`)
 
-| Metric | Baseline (dense-only) | Upgraded (full pipeline) | Delta |
-|---|---|---|---|
-| **Faithfulness** | 0.48 | **0.89** | **▲ +84.1%** |
-| **Answer Relevancy** | 0.28 | **0.51** | **▲ +83.3%** |
-| **Context Precision** | 0.51 | **1.00** | **▲ +97.4%** |
-| Context Recall | 0.55 | 0.38 | ▼ -31.4%* |
-| Avg Latency | 2.85s | 13.59s | — |
+Evaluated across **50 filing-verified QA pairs** (`15` single-company factual, `13` financial metrics, `11` risk factors, `11` cross-company comparative) spanning **6 SEC 10-K filings** (`7,792` indexed chunks). Scored with a **120B primary LLM-as-judge** (`openai/gpt-oss-120b` with multi-bucket 429 failover) alongside **3 deterministic, judge-independent IR & grounding metrics**:
 
-*Context recall drop traces to aggressive rerank cutoff (top-3). Known tradeoff — increasing to top-5 recovers recall at marginal precision cost.
+| Metric | Baseline (Dense-Only) | Upgraded (Full Pipeline) | Delta |
+|---|---:|---:|---:|
+| **Expected Term Recall @ 5** *(deterministic)* | `0.3717` | **`0.6350`** | **▲ +70.8%** |
+| **Answer Term Accuracy** *(deterministic)* | `0.3167` | **`0.5383`** | **▲ +70.0%** |
+| **Context Precision (AP@K)** *(120B judge)* | `0.3990` | **`0.6601`** | **▲ +65.4%** |
+| **Context Recall** *(120B judge)* | `0.3977` | **`0.6433`** | **▲ +61.8%** |
+| **Answer Relevancy** *(120B judge)* | `0.4170` | **`0.5860`** | **▲ +40.5%** |
+| **Citation Grounding Rate** *(deterministic)* | `0.9693` | **`0.9760`** | **▲ +0.7%** |
+| Faithfulness *(120B judge)* | `0.9142`* | `0.8108` | ▼ -11.3%* |
+| Avg End-to-End Latency | `4.63s` | `12.42s` | `+7.79s` |
 
-Evaluation: DeepEval with Groq `llama-3.1-8b-instant` as judge. Golden dataset: 20 QA pairs across 4 categories (single-company factual, cross-company comparative, risk factors, financial metrics) over FY2024–2025 10-Ks.
+*\*Why baseline faithfulness appears higher while relevancy is low (`0.4170`):* Under our strict output contract, when dense-only retrieval misses the target table (`26/50` baseline queries scored `0.00` relevancy), the generator outputs `"Insufficient context to answer"` — an honest abstention with zero unsupported claims (`faithfulness = 1.00`) rather than a hallucinated figure. The upgraded pipeline retrieves and answers **+70.0%** more exact financial figures while holding **~0.90 faithfulness** across single-company factual (`0.894`) and risk-factor (`0.898`) queries and **97.6% verified inline citation grounding**.
+
+### Category Breakdown (Upgraded Pipeline — 50 QA Pairs)
+
+| Category | Count | Faithfulness | Context Precision | Context Recall | Term Recall @ 5 | Citation Grounding |
+|---|---:|---:|---:|---:|---:|---:|
+| **Risk factors** | 11 | `0.898` | `0.821` | `0.803` | `0.833` | `1.000` |
+| **Single-company factual** | 15 | `0.894` | `0.606` | `0.606` | `0.633` | `0.933` |
+| **Financial metrics** | 13 | `0.782` | `0.682` | `0.551` | `0.487` | `1.000` |
+| **Cross-company comparative** | 11 | `0.644` | `0.547` | `0.644` | `0.614` | `0.982` |
 
 ---
 
@@ -24,186 +36,123 @@ Evaluation: DeepEval with Groq `llama-3.1-8b-instant` as judge. Golden dataset: 
 
 ```
 Query
-  ↓
-Regex company detection (~0ms) — handles ~70% of queries without LLM
-  ↓
-Parallel company-scoped hybrid search
-  ├── Dense pass    (nomic-embed-text 768-dim, cosine)
-  └── Sparse pass   (BM25, token-level TF-IDF weights)
-       ↓
-  RRF fusion (k=60, Cormack et al.)
-  ↓
-LLM reranking (Groq llama-3.1-8b-instant, GPU-backed)
-  ↓
-Citation-enforced generation
-  ├── Single-company  → llama-3.1-8b-instant
-  └── Comparative     → llama-3.3-70b-versatile (synthesis only)
-  ↓
-Answer with inline [company | section | chunk_index] citations
+  │
+  ▼
+Dynamic Regex Company Detection (~0 ms) ──▶ Auto-discovers all folders in data/ + ticker aliases
+  │   (skips LLM router on ~70%+ single-company queries; falls back deterministically if offline)
+  ▼
+Parallel Company-Scoped Hybrid Search (ThreadPoolExecutor)
+  ├── Dense pass    (nomic-embed-text 768-dim via local Ollama, cosine)
+  └── Sparse pass   (BM25Okapi token-level TF-IDF weights + possessive/FY query normalization)
+       │
+       ▼
+  Reciprocal Rank Fusion (RRF, k=60, Cormack et al.) + Round-Robin Branch Interleaving
+  │
+  ▼
+Hybrid LLM + Lexical/Fiscal-Year Reranker (top_k = 5, 1,200-char table-preserving snippets)
+  ├── 75% Groq LLM joint relevance score
+  └── 25% deterministic lexical + bigram + fiscal-year + numeric-table boost (100% fallback on 429)
+  │
+  ▼
+Two-Tier Citation-Enforced Generation (with automatic Groq 429 ──▶ Gemini failover)
+  ├── Single-company  ──▶ qwen/qwen3.8-27b
+  └── Comparative     ──▶ openai/gpt-oss-120b (cross-company synthesis)
+  │
+  ▼
+Deterministic Post-Generation Citation Validator (validate_and_ground_citations)
+  └── Verifies every [company | section | chunk_N] against chunks_used & strips ungrounded tags
 ```
 
 ---
 
-## Key Design Decisions
+## Key Engineering Decisions
 
-### 1. Section-Aware Chunking
-10-Ks are legally structured documents. Fixed-size chunking ignores section boundaries — a chunk spanning Risk Factors and MD&A ranks for both but answers neither. We regex-split on SEC section headers (Item 1, 1A, 7, 7A, 8) then apply a 1000-char sliding window within each section. Section boundaries act as hard semantic resets, so overlap is reduced from 200 to 150 chars.
+### 1. Section-Aware & Table-Preserving 10-K Chunking (`document_processor.py`)
+Fixed-size character windows slice SEC financial statements mid-row, separating column headers (`Year Ended Dec 31, 2025 | 2024`) from line items (`Commercial Revenue | $2,073,159`). `DocumentProcessor` splits filings on SEC headers (`Item 1`, `1A`, `1C`, `7`, `7A`, `8`, `9A`), detects multi-column and PyMuPDF stacked numeric tables, keeps complete financial tables intact up to `MAX_TABLE_CHUNK_SIZE = 1500` chars (propagating table headers across row boundaries when larger), tags `[Financial Table | Years: ...]`, extracts cover-page fiscal years, and prefixes every chunk with `Company: ... | Filing: FY2025 10-K | Section: ...`.
 
-### 2. Hybrid BM25 + Dense Retrieval
-Dense embeddings are semantic — "revenue increased" and "sales grew" are similar vectors. But they dilute exact financial terms: "goodwill impairment" embedded becomes similar to "asset writedown," losing precision that financial analysts need. BM25 catches exact-match terminology. RRF merges both without score normalization across two different scales. k=60 is the standard constant from Cormack et al. 2009 — empirically robust, no tuning required.
+### 2. Hybrid BM25 + Dense Retrieval with Reciprocal Rank Fusion (`qdrant_manager.py`)
+Dense embeddings capture semantic paraphrases ("revenue grew" vs. "net sales increased") but dilute exact accounting terms (`CET1`, `AI Diffusion Rule`, `goodwill impairment`, `$168.9 billion`). Qdrant indexes both 768-dim `nomic-embed-text` dense vectors and vocabulary-indexed `BM25Okapi` sparse vectors (`32,632`-token global IDF vocabulary cached in `bm25_corpus.pkl` for `<1s` startup), normalized at query time for possessives (`Apple's → apple`) and fiscal-year prefixes (`FY2025 → 2025`), then merges rankings via scale-free RRF (`k=60`).
 
-### 3. LLM-Based Reranking
-Initially implemented BAAI/bge-reranker-v2-m3 (cross-encoder), which is academically correct — joint (query, chunk) scoring outperforms bi-encoder cosine similarity. On CPU, it took 22 seconds for 10 chunk pairs — unusable for a demo. Replaced with Groq LLM scoring: same joint relevance judgment, GPU-backed, 2-3 seconds. This is architecturally equivalent to Cohere's commercial Rerank API, the same pattern used in production financial RAG systems.
+### 3. Table-Aware Hybrid Reranking (`reranker.py`)
+Passing only the first 300 characters of a 1,000–1,500 character 10-K chunk to a reranker clips financial figures that appear below prose lead-ins, collapsing context recall. `extract_rerank_snippet` builds `1,200`-character line-prioritized snippets preserving table headers, fiscal years, and `$` / `%` rows past character 300, selects `RERANKER_TOP_K = 5` chunks, and blends `75%` LLM joint relevance scores with `25%` deterministic lexical/bigram/fiscal-year alignment (`compute_hybrid_lexical_score`) — doubling as a zero-latency fallback during API rate limits.
 
-### 4. Regex Pre-Detection
-LLM decomposition takes 3-5 seconds and occasionally returns `company: null` for queries that explicitly name a company. Regex runs in microseconds and handles ~70% of real queries — single company detected, LLM call skipped entirely. The LLM is called only when genuinely needed: multi-company comparative queries.
+### 4. Dynamic Zero-Config Company Routing (`query_decomposition.py`)
+Instead of a hardcoded company regex map, `discover_companies()` and `build_company_patterns()` dynamically scan `data/` subdirectories plus ticker/brand aliases (`AMZN`, `GOOGL`/`Alphabet`, `MSFT`, `AAPL`, `PLTR`, `JPM`). Dropping a new company's 10-K PDF into `data/<company>/` and running `python set_up.py` automatically makes it routable in `<1 ms` with zero code edits.
 
-### 5. Two-Model Strategy
-`llama-3.1-8b-instant` for retrieval scoring and single-company generation — 3-4x faster on Groq, sufficient for factual lookups with a strict prompt. `llama-3.3-70b-versatile` fires only for comparative synthesis — the one place where cross-company reasoning quality matters over speed.
-
-### 6. Strict Output Contract
-Every generation prompt enforces: cite every claim with `[company | section | chunk_index]`, write "not stated in filing" if a figure isn't in context, max 150 words. Faithfulness went from 0.48 (baseline) to 0.89 (upgraded) primarily because of prompt discipline, not model size.
-
-### 7. Contextual Chunk Headers
-Every chunk is prefixed at indexing time with `Company: PALANTIR | Section: MDA | Filing: 10-K`. Without headers, "Revenue increased 23% YoY" is ungroundable — the LLM doesn't know which company it's reading. With headers, BM25 and dense embeddings both see the company name inside the text, fixing cross-company contamination where Microsoft chunks outranked Palantir chunks on Palantir-specific queries.
-
-### 8. BM25 Corpus Cached as Pickle
-`set_up.py` persists all chunk texts to `bm25_corpus.pkl`. At query time, the app loads from pickle in under 1 second. Without this, the app scrolled all 4,737 Qdrant points on every cold start — adding 200+ seconds of hidden startup latency.
+### 5. Deterministic Citation Grounding (`retrieval.py`)
+Prompt rules alone cannot guarantee zero citation hallucinations: smaller LLMs occasionally copy literal prompt examples (`[company | section | chunk_216]`) or cite non-existent chunk numbers. `validate_and_ground_citations(answer, chunks_used)` parses every inline `[company | section | chunk_N]` tag post-generation, rejects literal placeholders and phantom `(company, section, chunk_index)` triples not present in `chunks_used`, normalizes minor section prefixes (`item_7_mda → mda`), and reports `citation_grounding_rate` (`97.6%` across the 50-QA benchmark).
 
 ---
 
-## Evaluation Details
+## Indexed Corpus (`data/`)
 
-**Why DeepEval instead of RAGAS:**
-RAGAS 0.1.x + langchain-groq produced async event loop conflicts and NaN metrics. RAGAS 0.4.x was incompatible with the existing langchain-core version. DeepEval has native Groq support, no langchain dependency, and produces the same four metrics without configuration overhead.
-
-**Golden dataset:** 20 QA pairs verified against actual PDF content, not generated from memory. Ground truths match exact language from the filing chunks to prevent artificial recall suppression.
-
-**Category breakdown (upgraded pipeline):**
-
-| Category | Faithfulness | Context Precision | Context Recall |
-|---|---|---|---|
-| Single-company factual | 0.95 | 0.80 | 1.00 |
-| Risk factors | 0.88 | 1.00 | 0.72 |
-| Cross-company comparative | 0.91 | 1.00 | 0.68 |
-| Financial metrics | 0.84 | 1.00 | 0.71 |
+| Company | Ticker | Filing | Fiscal Year | Indexed Chunks |
+|---|---|---|---|---:|
+| Palantir Technologies | `PLTR` | Form 10-K | `FY2025` | `1,004` |
+| Alphabet / Google | `GOOGL` | Form 10-K | `FY2025` | `591` |
+| Microsoft | `MSFT` | Form 10-K | `FY2025` | `888` |
+| Apple | `AAPL` | Form 10-K | `FY2024` | `764` |
+| Amazon | `AMZN` | Form 10-K | `FY2025` | `724` |
+| JPMorgan Chase | `JPM` | Form 10-K | `FY2023` | `3,821` |
+| **Total** | **6 Filings** | **SEC 10-K** | **FY2023–FY2025** | **`7,792`** |
 
 ---
 
-## Stack
+## Quickstart & Testing
 
-| Component | Technology |
-|---|---|
-| Vector DB | Qdrant (local persistent mode) |
-| Embeddings | nomic-embed-text (768-dim, via Ollama) |
-| Sparse retrieval | BM25Okapi (rank-bm25), token-level TF-IDF |
-| Fusion | Reciprocal Rank Fusion (k=60) |
-| Reranker | Groq LLM scoring (llama-3.1-8b-instant) |
-| Generation | Groq llama-3.1-8b-instant / llama-3.3-70b-versatile |
-| Fallback LLM | Ollama Mistral 7B (local) |
-| UI | Streamlit |
-| Evaluation | DeepEval + Groq |
-
----
-
-## Data
-
-| Company | Filing | Fiscal Year |
-|---|---|---|
-| Palantir (PLTR) | 10-K | FY2025 |
-| Google / Alphabet (GOOGL) | 10-K | FY2024 |
-| Microsoft (MSFT) | 10-K | FY2025 |
-| Apple (AAPL) | 10-K | FY2024 |
-| JP Morgan (JPM) | 10-K | FY2024 |
-
-**Index:** 4,737 chunks across 5 filings · 768-dim dense vectors · BM25 vocab 30,800 tokens
-
----
-
-## Latency
-
-| Stage | Time |
-|---|---|
-| Regex company detection | ~0ms |
-| Embedding generation | ~0.1s |
-| Hybrid search (BM25 + dense, RRF) | ~0.3s |
-| LLM reranking (Groq) | ~2-3s |
-| Answer generation (8b, Groq) | ~8-12s |
-| **Total single-company** | **~10-15s** |
-| **Total comparative (parallel branches)** | **~15-20s** |
-
-Comparative queries run both company branches concurrently via `ThreadPoolExecutor` — latency is `max(branch)` not `sum(branches)`.
-
----
-
-## Setup
-
-**Requirements:** Python 3.10+, Ollama installed and running, GROQ_API_KEY in `.env`
+**Requirements:** Python 3.10+, local [Ollama](https://ollama.com) running `nomic-embed-text`, and `GROQ_API_KEY` (plus optional `GEMINI_API_KEY` failover) in `.env`.
 
 ```bash
 # 1. Install dependencies
 pip install -r requirements.txt
 
-# 2. Pull embedding model
+# 2. Pull local embedding model
 ollama pull nomic-embed-text
 
-# 3. Place 10-K PDFs in data/<company>/ folders
-#    data/palantir/, data/google/, data/microsoft/, data/apple/, data/jpmorgan/
+# 3. Run offline unit & hybrid-retrieval test suite (7 tests, no API/Ollama needed)
+pytest -v
 
-# 4. Index documents (wipes existing index)
+# 4. Index all 10-K PDFs in data/<company>/ (batch-embeds via Ollama /api/embed)
 python set_up.py
 
-# 5. Launch app
+# 5. Launch Streamlit analyst UI
 streamlit run app.py
 ```
 
-**Environment variables** (`.env`):
-```
-GROQ_API_KEY=your_key_here
-```
-
----
-
-## Evaluation
+### Running the 50-Question Benchmark
 
 ```bash
-# Install evaluation dependencies
-pip install deepeval
+# Full 50-QA Before-vs-After evaluation (LLM-judged + deterministic IR & citation grounding)
+python eval/run_eval.py --mode both --groq --concurrency 3
 
-# Run before/after evaluation (20 QA pairs)
-python eval/run_eval.py --mode both --groq
+# Fast deterministic retrieval & citation benchmark (no judge API tokens required)
+python eval/run_eval.py --mode both --groq --retrieval-only
 
-# Quick smoke test (5 questions)
+# Quick 5-question smoke test
 python eval/run_eval.py --mode both --groq --quick
 ```
-
-Results saved to `eval/ragas_results.json`.
 
 ---
 
 ## Project Structure
 
 ```
-enterprise-rag/
-├── app.py                    # Streamlit UI
-├── config.py                 # All constants and model identifiers
-├── document_processor.py     # Section-aware 10-K chunker
-├── embeddings.py             # nomic-embed-text via Ollama
-├── qdrant_manager.py         # Qdrant client, BM25 sparse vectors, hybrid search
-├── retrieval.py              # RAG orchestration, parallel branch execution
-├── query_decomposition.py    # Regex + LLM query routing
-├── reranker.py               # Groq LLM-based relevance scoring
-├── set_up.py                 # One-shot indexing script
-├── data/                     # 10-K PDFs (one folder per company)
+FintelRAG/
+├── app.py                     # Streamlit analyst dashboard
+├── config.py                  # Model constants & dynamic company discovery
+├── document_processor.py      # Section-aware & table-preserving 10-K chunker
+├── embeddings.py              # Batch & single nomic-embed-text via local Ollama
+├── qdrant_manager.py          # Thread-safe Qdrant dense + BM25 sparse RRF search
+├── query_decomposition.py     # Dynamic regex + LLM multi-company query router
+├── reranker.py                # 1,200-char table-aware LLM + lexical/FY reranker
+├── retrieval.py               # Parallel RAG orchestration + deterministic citation validator
+├── set_up.py                  # One-shot batch indexing & BM25 pickle builder
+├── data/                      # 6 SEC 10-K PDFs (palantir, google, microsoft, apple, amazon, jpmorgan)
 ├── eval/
-│   ├── golden_dataset.json   # 20 verified QA pairs
-│   ├── run_eval.py           # DeepEval evaluation pipeline
-│   └── ragas_results.json    # Saved evaluation results
-└── bm25_corpus.pkl           # Cached BM25 corpus (generated by set_up.py)
+│   ├── golden_dataset.json    # 50 filing-verified QA pairs with expected_terms
+│   ├── run_eval.py            # Multi-bucket 120B judge + deterministic IR evaluation runner
+│   └── ragas_results.json     # Saved 50-question baseline vs upgraded results
+├── tests/
+│   └── test_fintelrag.py      # 7 offline unit & in-memory Qdrant RRF integration tests
+└── .github/workflows/ci.yml   # Automated GitHub Actions pytest CI
 ```
-
----
-
-## Privacy
-
-All document data stays local. The only external calls are LLM inference (Groq API) and embedding generation (Ollama, local). No financial documents are sent to any cloud service. Ollama fallback enables fully air-gapped operation.

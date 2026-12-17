@@ -1,61 +1,174 @@
-# query_decomposition.py — query routing and decomposition layer.
+# query_decomposition.py — dynamic query routing and decomposition layer.
 #
-# Design: regex pre-detection eliminates LLM call for ~70% of queries.
+# Design: dynamic regex pre-detection from COMPANY_LIST + DATA_DIR folders
+# eliminates LLM call for single-company queries (~70%+ of traffic).
 # LLM called only for multi-company or ambiguous queries.
 # 70b model reserved exclusively for comparative synthesis.
 
 import json
 import re
+import urllib.request
 from typing import Any, Dict, List, Optional
 
 import ollama
 
-from config import COMPANY_LIST, GROQ_API_KEY, GROQ_MODEL, GROQ_SYNTHESIS_MODEL, LLM_MODEL
+from config import (
+    COMPANY_ALIASES,
+    COMPANY_LIST,
+    DATA_DIR,
+    GEMINI_API_KEY,
+    GEMINI_JUDGE_MODEL,
+    GROQ_API_KEY,
+    GROQ_MODEL,
+    GROQ_SYNTHESIS_MODEL,
+    LLM_MODEL,
+    discover_companies,
+)
 
 
-# Compiled once at module load — zero recompilation cost per query.
-_COMPANY_PATTERNS: Dict[str, re.Pattern] = {
-    "palantir":  re.compile(r"\b(palantir|pltr)\b",          re.IGNORECASE),
-    "google":    re.compile(r"\b(google|googl|alphabet)\b",   re.IGNORECASE),
-    "microsoft": re.compile(r"\b(microsoft|msft)\b",          re.IGNORECASE),
-    "apple":     re.compile(r"\b(apple|aapl)\b",              re.IGNORECASE),
-    "jpmorgan":  re.compile(r"\b(jp\s*morgan|jpm|jpmorgan)\b", re.IGNORECASE),
-}
+def _alias_to_regex_fragment(alias: str) -> str:
+    """Convert an alias such as 'jp morgan' or 'meta_platforms' into a flexible regex token."""
+    tokens = [re.escape(part) for part in re.split(r"[\s_\-]+", alias.strip()) if part]
+    if not tokens:
+        return ""
+    return r"[\s_\-]*".join(tokens)
+
+
+def build_company_patterns(
+    companies: Optional[List[str]] = None,
+    data_dir: str = DATA_DIR,
+    extra_aliases: Optional[Dict[str, List[str]]] = None,
+    include_defaults: bool = True,
+) -> Dict[str, re.Pattern]:
+    """Dynamically build compiled word-boundary regexes from COMPANY_LIST + data_dir folders."""
+    discovered = discover_companies(data_dir=data_dir, include_defaults=include_defaults)
+    active_companies: List[str] = []
+    seen = set()
+    for c in (list(companies) if companies is not None else []) + discovered:
+        norm = c.strip().lower()
+        if norm and norm not in seen:
+            active_companies.append(norm)
+            seen.add(norm)
+
+    alias_lookup = {k.lower(): list(v) for k, v in COMPANY_ALIASES.items()}
+    if extra_aliases:
+        for k, vals in extra_aliases.items():
+            alias_lookup.setdefault(k.lower(), []).extend(vals)
+
+    patterns: Dict[str, re.Pattern] = {}
+    for company in active_companies:
+        raw_aliases = [company] + alias_lookup.get(company, [])
+        # Also allow space-separated form for multi-word folder names (e.g. "goldman_sachs")
+        spaced = re.sub(r"[_\-]+", " ", company).strip()
+        if spaced and spaced not in raw_aliases:
+            raw_aliases.append(spaced)
+
+        dedup_fragments: List[str] = []
+        seen_frag = set()
+        # Longer aliases first so "jpmorgan chase" matches before "jpmorgan"
+        for alias in sorted(set(a.lower() for a in raw_aliases if a.strip()), key=len, reverse=True):
+            frag = _alias_to_regex_fragment(alias)
+            if frag and frag not in seen_frag:
+                dedup_fragments.append(frag)
+                seen_frag.add(frag)
+
+        if dedup_fragments:
+            # Allow optional possessive ('s / ’s) seamlessly via trailing word boundary
+            joined = "|".join(dedup_fragments)
+            patterns[company] = re.compile(rf"\b(?:{joined})\b", re.IGNORECASE)
+
+    return patterns
+
+
+# Module-level compiled pattern map (auto-includes Amazon + all data/ folders)
+_COMPANY_PATTERNS: Dict[str, re.Pattern] = build_company_patterns()
 
 
 class QueryDecomposer:
-    def __init__(self, llm_model: str = LLM_MODEL, use_groq: bool = False):
+    def __init__(
+        self,
+        llm_model: str = LLM_MODEL,
+        use_groq: bool = False,
+        data_dir: str = DATA_DIR,
+        companies: Optional[List[str]] = None,
+    ):
         self.llm_model = llm_model
-        self.use_groq  = use_groq
+        self.use_groq = use_groq
+        self.data_dir = data_dir
+        include_defaults = (data_dir == DATA_DIR and companies is None)
+        self.company_patterns = build_company_patterns(
+            companies=companies,
+            data_dir=data_dir,
+            include_defaults=include_defaults,
+        )
+        self.companies = list(self.company_patterns.keys())
+
+    def refresh_companies(self) -> List[str]:
+        """Re-scan data_dir so newly added company folders become routable immediately."""
+        include_defaults = (self.data_dir == DATA_DIR)
+        self.company_patterns = build_company_patterns(
+            data_dir=self.data_dir,
+            include_defaults=include_defaults,
+        )
+        self.companies = list(self.company_patterns.keys())
+        return self.companies
 
     # ── LLM dispatch ──────────────────────────────────────────────────────────
 
     def _call_llm(self, prompt: str, model: str = None) -> str:
-        # model param allows per-call override — synthesis uses 70b,
-        # decomposition uses 8b (speed matters more than reasoning here).
         if self.use_groq:
             from groq import Groq
             client = Groq(api_key=GROQ_API_KEY)
-            r = client.chat.completions.create(
-                model=model or GROQ_MODEL,
-                messages=[{"role": "user", "content": prompt}],
-                temperature=0.0,
-                max_tokens=400
-            )
-            return r.choices[0].message.content.strip()
+            try:
+                r = client.chat.completions.create(
+                    model=model or GROQ_MODEL,
+                    messages=[{"role": "user", "content": prompt}],
+                    temperature=0.0,
+                    max_tokens=450,
+                )
+                return r.choices[0].message.content.strip()
+            except Exception as e:
+                if GEMINI_API_KEY:
+                    url = (
+                        f"https://generativelanguage.googleapis.com/v1beta/models/"
+                        f"{GEMINI_JUDGE_MODEL}:generateContent?key={GEMINI_API_KEY}"
+                    )
+                    payload = json.dumps({
+                        "contents": [{"parts": [{"text": prompt}]}],
+                        "generationConfig": {"temperature": 0.0, "maxOutputTokens": 900},
+                    }).encode("utf-8")
+                    req = urllib.request.Request(
+                        url,
+                        data=payload,
+                        headers={"Content-Type": "application/json"},
+                        method="POST",
+                    )
+                    with urllib.request.urlopen(req, timeout=45) as resp:
+                        body = json.loads(resp.read().decode("utf-8"))
+                    candidates = body.get("candidates") or []
+                    if candidates:
+                        parts = candidates[0].get("content", {}).get("parts", [])
+                        return "".join(p.get("text", "") for p in parts).strip()
+                raise e
         else:
             r = ollama.generate(
                 model=self.llm_model,
                 prompt=prompt,
-                options={"temperature": 0.0, "num_predict": 400}
+                options={"temperature": 0.0, "num_predict": 450},
             )
-            return r['response'].strip()
+            return r["response"].strip()
 
-    # ── Regex pre-detection ───────────────────────────────────────────────────
+    # ── Dynamic regex pre-detection ───────────────────────────────────────────
 
     def _detect_companies(self, query: str) -> List[str]:
-        # Microsecond detection — handles ~70% of real queries without LLM.
-        return [c for c, p in _COMPANY_PATTERNS.items() if p.search(query)]
+        """Detect mentioned companies in query order using dynamic alias/folder regexes."""
+        matches = []
+        for company, pattern in self.company_patterns.items():
+            m = pattern.search(query)
+            if m:
+                matches.append((m.start(), company))
+        matches.sort(key=lambda x: x[0])
+        return [company for _, company in matches]
 
     # ── Main entry point ──────────────────────────────────────────────────────
 
@@ -63,8 +176,6 @@ class QueryDecomposer:
         detected = self._detect_companies(query)
 
         if len(detected) == 1:
-            # Single company confirmed by regex — skip LLM entirely.
-            # Saves 3-5s and eliminates company:null misdetection.
             return {
                 "needs_decomposition": False,
                 "is_comparative":      False,
@@ -72,22 +183,40 @@ class QueryDecomposer:
                     "sub_query": query,
                     "company":   detected[0],
                     "section":   None,
-                    "reasoning": "regex single-company detection"
-                }]
+                    "reasoning": "regex single-company detection",
+                }],
             }
 
         if len(detected) >= 2:
-            # Multiple companies confirmed — LLM decomposes into per-company
-            # sub-queries, but detected list is passed as a hard constraint
-            # so LLM can't hallucinate a company not in the query.
             return self._llm_decompose(query, detected)
 
-        # No company name found — full LLM decomposition for general queries.
         return self._llm_decompose(query, [])
 
     # ── LLM decomposition ─────────────────────────────────────────────────────
 
+    @staticmethod
+    def _deterministic_multi_company_fallback(
+        query: str,
+        detected: List[str],
+        reason: str = "deterministic multi-company fallback",
+    ) -> Dict[str, Any]:
+        return {
+            "needs_decomposition": True,
+            "is_comparative":      True,
+            "sub_queries": [
+                {
+                    "sub_query": f"For {c.capitalize()}: {query}",
+                    "company":   c,
+                    "section":   None,
+                    "reasoning": reason,
+                }
+                for c in detected
+            ],
+        }
+
     def _llm_decompose(self, query: str, detected: List[str]) -> Dict[str, Any]:
+        active_companies = self.companies or COMPANY_LIST
+        company_enum = "|".join(f'"{c}"' for c in active_companies) + "|null"
         company_hint = (
             f"Companies confirmed in query: {detected}. "
             f"Generate exactly one sub-query per company."
@@ -95,26 +224,26 @@ class QueryDecomposer:
         )
 
         prompt = f"""You are a query router for a financial document RAG system.
-Knowledge base: 10-K filings for {', '.join(COMPANY_LIST)}.
+Knowledge base: 10-K filings for {', '.join(active_companies)}.
 
 {company_hint}
 
 RULES:
 1. ONE company → return 1 sub-query tagged with that company.
 2. N companies compared → return N sub-queries, one per company only. No synthesis sub-query.
-3. company must be one of {COMPANY_LIST} or null.
-4. Never repeat the original question verbatim as a sub-query.
+3. company must be one of {active_companies} or null.
+4. Make each sub-query specific to its target company while preserving every financial metric and fiscal period asked.
 
 Question: "{query}"
 
 Respond ONLY with valid JSON:
 {{
-  "needs_decomposition": true/false,
-  "is_comparative": true/false,
+  "needs_decomposition": true,
+  "is_comparative": true,
   "sub_queries": [
     {{
       "sub_query": "focused company-specific question",
-      "company": "palantir"|"google"|"microsoft"|"apple"|"jpmorgan"|null,
+      "company": {company_enum},
       "section": "mda"|"risk_factors"|"financials"|"business"|null,
       "reasoning": "one line"
     }}
@@ -124,7 +253,6 @@ Respond ONLY with valid JSON:
         try:
             text = self._call_llm(prompt)
 
-            # Strip markdown fences if model wraps output
             if text.startswith("```"):
                 text = text.split("```")[1]
                 if text.startswith("json"):
@@ -134,32 +262,50 @@ Respond ONLY with valid JSON:
             # Guard 1: strip hallucinated synthesis branch
             if result.get("is_comparative"):
                 result["sub_queries"] = [
-                    sq for sq in result["sub_queries"]
-                    if sq.get("company") in COMPANY_LIST
+                    sq for sq in result.get("sub_queries", [])
+                    if sq.get("company") in active_companies
                 ]
 
-            # Guard 2: enforce detected companies — LLM can't introduce new ones
+            # Guard 2: enforce detected companies — ensure 1 branch per detected company
             if detected:
-                result["sub_queries"] = [
-                    sq for sq in result["sub_queries"]
+                filtered = [
+                    sq for sq in result.get("sub_queries", [])
                     if sq.get("company") in detected
                 ]
-                # Fallback: guards wiped everything — rebuild from detected list
-                if not result["sub_queries"]:
-                    result["sub_queries"] = [
-                        {
-                            "sub_query": query,
-                            "company":   c,
+                covered = {sq.get("company") for sq in filtered}
+                for missing_c in detected:
+                    if missing_c not in covered:
+                        filtered.append({
+                            "sub_query": f"For {missing_c.capitalize()}: {query}",
+                            "company":   missing_c,
                             "section":   None,
-                            "reasoning": "guard fallback"
-                        }
-                        for c in detected
-                    ]
+                            "reasoning": "guard completion",
+                        })
+                result["sub_queries"] = filtered
+                if len(detected) >= 2:
+                    result["needs_decomposition"] = True
+                    result["is_comparative"] = True
+
+            if not result.get("sub_queries"):
+                if len(detected) >= 2:
+                    return self._deterministic_multi_company_fallback(query, detected, "guard fallback")
+                return {
+                    "needs_decomposition": False,
+                    "is_comparative":      False,
+                    "sub_queries": [{
+                        "sub_query": query,
+                        "company":   detected[0] if detected else None,
+                        "section":   None,
+                        "reasoning": "empty-result fallback",
+                    }],
+                }
 
             return result
 
         except Exception as e:
             print(f"⚠️  Decomposition fallback: {e}")
+            if len(detected) >= 2:
+                return self._deterministic_multi_company_fallback(query, detected, "exception fallback")
             return {
                 "needs_decomposition": False,
                 "is_comparative":      False,
@@ -167,19 +313,17 @@ Respond ONLY with valid JSON:
                     "sub_query": query,
                     "company":   detected[0] if detected else None,
                     "section":   None,
-                    "reasoning": "exception fallback"
-                }]
+                    "reasoning": "exception fallback",
+                }],
             }
 
     # ── Routing ───────────────────────────────────────────────────────────────
 
     def route_to_company(self, sub_query: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-        company = sub_query.get("company")
-        if not company or company not in COMPANY_LIST:
+        company = (sub_query.get("company") or "").strip().lower()
+        valid = set(self.companies) | set(COMPANY_LIST)
+        if not company or company not in valid:
             return None
-        # Section filter deliberately omitted — LLM section prediction is
-        # unreliable and causes recall drops when it predicts the wrong section.
-        # Reranker handles section selection from the retrieved candidates.
         return {"company": company}
 
     # ── Synthesis ─────────────────────────────────────────────────────────────
@@ -187,20 +331,21 @@ Respond ONLY with valid JSON:
     def synthesize_answers(
         self,
         original_query: str,
-        sub_results: List[Dict[str, Any]]
+        sub_results: List[Dict[str, Any]],
     ) -> str:
         context_parts = [
             f"[{r.get('company', 'general')}]: {r['sub_query']}\n{r['answer']}"
             for r in sub_results
         ]
 
-        prompt = f"""You are a senior financial analyst. Synthesize the company-specific answers below into a single coherent response.
+        prompt = f"""You are a senior financial analyst. Synthesize the company-specific answers below into a single coherent comparative response.
 
 RULES:
 - Answer ONLY from the information provided below.
-- Structure company-by-company, then a one-line comparative summary.
-- Every factual claim MUST end with [company | section | chunk_index].
-- If a figure is not stated, write "not stated in filing."
+- Structure company-by-company, then a concise comparative takeaway.
+- Preserve exact inline citations from the company answers using concrete tags like [microsoft | mda | chunk_42] or [google | financials | chunk_118].
+- NEVER write literal placeholder tags like [company | section | chunk_index].
+- If a figure is not stated for a company, write "not stated in filing."
 - Maximum 250 words.
 
 Question: "{original_query}"
@@ -210,8 +355,9 @@ Question: "{original_query}"
 Synthesis:"""
 
         try:
-            # 70b used here only — synthesis requires cross-company reasoning
-            # that 8b models handle poorly, causing comparison hallucinations.
-            return self._call_llm(prompt, model=GROQ_SYNTHESIS_MODEL if self.use_groq else None)
+            return self._call_llm(
+                prompt,
+                model=GROQ_SYNTHESIS_MODEL if self.use_groq else None,
+            )
         except Exception:
-            return "\n\n".join(r['answer'] for r in sub_results)
+            return "\n\n".join(r["answer"] for r in sub_results)

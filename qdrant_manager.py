@@ -1,5 +1,3 @@
-from email.mime import text
-
 from qdrant_client import QdrantClient
 from qdrant_client.models import (
     Distance, VectorParams, SparseVectorParams, SparseIndexParams,
@@ -7,6 +5,8 @@ from qdrant_client.models import (
 )
 from rank_bm25 import BM25Okapi
 from typing import List, Dict, Any, Optional
+import re
+import threading
 import uuid
 
 from config import (
@@ -16,9 +16,13 @@ from config import (
 
 
 class QdrantManager:
-    def __init__(self, collection_name: str = COLLECTION_NAME):
-        self.client = QdrantClient(path=QDRANT_PATH)
+    def __init__(self, collection_name: str = COLLECTION_NAME, qdrant_path: str = QDRANT_PATH):
+        if qdrant_path == ":memory:":
+            self.client = QdrantClient(":memory:")
+        else:
+            self.client = QdrantClient(path=qdrant_path)
         self.collection_name = collection_name
+        self._query_lock = threading.Lock()
         self._setup_collection()
 
     # ── Collection setup ──────────────────────────────────────────────────────
@@ -65,7 +69,17 @@ class QdrantManager:
         if not hasattr(self, '_bm25'):
             self.init_bm25(corpus)  # fallback if called without pre-init
 
-        tokens = text.lower().split()
+        raw_tokens = text.lower().split()
+        tokens = list(raw_tokens)
+        for rt in raw_tokens:
+            cleaned = re.sub(r"(?:['’]s)+$", "", rt.strip(".,;:!?()[]\"'"))
+            if cleaned and cleaned != rt:
+                tokens.append(cleaned)
+            m_fy = re.fullmatch(r"fy(20\d{2})", cleaned)
+            if m_fy:
+                tokens.append(m_fy.group(1))
+        if not tokens:
+            return SparseVector(indices=[], values=[])
         token_scores: Dict[int, float] = {}
         for token in set(tokens):
             if token in self._vocab:
@@ -100,6 +114,7 @@ class QdrantManager:
                         "company":      doc.get("company", ""),
                         "section":      doc.get("section", ""),
                         "doc_type":     doc.get("doc_type", ""),
+                        "fiscal_year":  doc.get("fiscal_year", ""),
                         "chunk_index":  doc.get("chunk_index", 0),
                         "source_file":  doc.get("source_file", ""),
                         # legacy fields kept so old code paths still resolve
@@ -124,14 +139,15 @@ class QdrantManager:
         # Original dense-only path — kept as fallback and for RAGAS baseline run.
         qdrant_filter = self._build_filter(filters) if filters else None
 
-        results = self.client.query_points(
-            collection_name=self.collection_name,
-            query=query_vector,
-            using="dense",
-            query_filter=qdrant_filter,
-            limit=limit,
-            with_payload=True
-        )
+        with self._query_lock:
+            results = self.client.query_points(
+                collection_name=self.collection_name,
+                query=query_vector,
+                using="dense",
+                query_filter=qdrant_filter,
+                limit=limit,
+                with_payload=True
+            )
 
         return [self._format_result(r) for r in results.points]
 
@@ -150,27 +166,28 @@ class QdrantManager:
         qdrant_filter = self._build_filter(filters) if filters else None
         fetch_k = min(top_k * 2, 100)
 
-        # Dense pass
-        dense_hits = self.client.query_points(
-            collection_name=self.collection_name,
-            query=query_embedding,
-            using="dense",
-            query_filter=qdrant_filter,
-            limit=fetch_k,
-            with_payload=True
-        ).points
-
-        # Sparse (BM25) pass
-        sparse_hits = []
-        if sparse_vector and sparse_vector.indices:
-            sparse_hits = self.client.query_points(
+        with self._query_lock:
+            # Dense pass
+            dense_hits = self.client.query_points(
                 collection_name=self.collection_name,
-                query=sparse_vector,
-                using=SPARSE_VECTOR_NAME,
+                query=query_embedding,
+                using="dense",
                 query_filter=qdrant_filter,
                 limit=fetch_k,
                 with_payload=True
             ).points
+
+            # Sparse (BM25) pass
+            sparse_hits = []
+            if sparse_vector and sparse_vector.indices:
+                sparse_hits = self.client.query_points(
+                    collection_name=self.collection_name,
+                    query=sparse_vector,
+                    using=SPARSE_VECTOR_NAME,
+                    query_filter=qdrant_filter,
+                    limit=fetch_k,
+                    with_payload=True
+                ).points
 
         return self._rrf_merge(dense_hits, sparse_hits, top_k=top_k)
 
@@ -211,6 +228,7 @@ class QdrantManager:
             "company":     p.get("company", ""),
             "section":     p.get("section", ""),
             "doc_type":    p.get("doc_type", ""),
+            "fiscal_year": p.get("fiscal_year", ""),
             "chunk_index": p.get("chunk_index", 0),
             "source_file": p.get("source_file", ""),
             "department":  p.get("department", ""),

@@ -1,17 +1,17 @@
 # set_up.py — one-shot indexing script.
-# Wipe qdrant_data/, run once, then start the app.
-# BM25 corpus persisted to disk so app startup never re-scrolls Qdrant.
+# Wipes qdrant_data/, extracts & section/table-chunks all 10-K PDFs in data/,
+# caches BM25 corpus to disk, and batch-embeds + upserts dense & sparse vectors.
 
 import os
 import pickle
 import shutil
 
-from config import QDRANT_PATH, COLLECTION_NAME, DATA_DIR, BM25_CORPUS_PATH
+from config import BM25_CORPUS_PATH, COLLECTION_NAME, DATA_DIR, QDRANT_PATH
 from document_processor import DocumentProcessor
 from embeddings import EmbeddingGenerator
 from qdrant_manager import QdrantManager
 
-BATCH_SIZE = 50  # upsert in batches to avoid memory spikes
+BATCH_SIZE = 50  # batch embed + upsert in groups of 50 chunks
 
 
 def main():
@@ -24,14 +24,12 @@ def main():
         os.remove(BM25_CORPUS_PATH)
         print(f"🗑️  Wiped {BM25_CORPUS_PATH}")
 
-    # ── 2. Extract + section-chunk all 10-K PDFs ──────────────────────────────
+    # ── 2. Extract + section & table-chunk all 10-K PDFs ──────────────────────
     processor = DocumentProcessor()
-    chunks    = processor.process_tenk_documents(DATA_DIR)
+    chunks = processor.process_tenk_documents(DATA_DIR)
     print(f"\n📄 {len(chunks)} chunks ready for indexing")
 
     # ── 3. Build global BM25 corpus + persist to disk ─────────────────────────
-    # Pickle avoids re-scrolling 4,737 Qdrant points on every app startup —
-    # startup goes from 200s+ scroll to <1s pickle load.
     corpus = [c["text"] for c in chunks]
     with open(BM25_CORPUS_PATH, "wb") as f:
         pickle.dump(corpus, f)
@@ -39,17 +37,18 @@ def main():
 
     # ── 4. Init Qdrant + fit BM25 once ────────────────────────────────────────
     embedder = EmbeddingGenerator()
-    qm       = QdrantManager(collection_name=COLLECTION_NAME)
-    qm.init_bm25(corpus)  # fits vocab once; reused across all batch calls below
+    qm = QdrantManager(collection_name=COLLECTION_NAME)
+    qm.init_bm25(corpus)
 
-    # ── 5. Embed + upsert in batches ──────────────────────────────────────────
+    # ── 5. Batch-embed + upsert ───────────────────────────────────────────────
     total = len(chunks)
     for batch_start in range(0, total, BATCH_SIZE):
         batch = chunks[batch_start: batch_start + BATCH_SIZE]
-        docs  = []
+        texts = [chunk["text"] for chunk in batch]
+        batch_embeddings = embedder.generate_embeddings_batch(texts)
 
-        for chunk in batch:
-            embedding     = embedder.generate_embedding(chunk["text"])
+        docs = []
+        for chunk, embedding in zip(batch, batch_embeddings):
             sparse_vector = qm.build_bm25_sparse_vector(chunk["text"], corpus)
             docs.append({
                 **chunk,
@@ -63,7 +62,7 @@ def main():
     stats = qm.get_stats()
     print(f"\n✅ Indexing complete — {stats['total_points']} points in '{COLLECTION_NAME}'")
     print(f"✅ BM25 corpus cached at {BM25_CORPUS_PATH}")
-    print(f"\nNext: streamlit run app.py")
+    print("\nNext: streamlit run app.py")
 
 
 if __name__ == "__main__":
