@@ -184,6 +184,9 @@ class _RemoteRAG:
         with urllib.request.urlopen(req, timeout=120) as resp:
             return json.loads(resp.read().decode("utf-8"))
 
+    def query_with_decomposition(self, question: str, top_k=None):
+        return self.query(question, top_k=top_k)
+
 
 # ── Init — cached so BM25 corpus loads once per session ──────────────────────
 @st.cache_resource(show_spinner="Initialising pipeline…")
