@@ -163,7 +163,7 @@ html, body, [data-testid="stAppViewContainer"] {
 
 class _RemoteQdrant:
     def get_stats(self):
-        return {"total_chunks": 7792, "points_count": 7792, "companies": 6}
+        return {"total_points": 7792, "total_chunks": 7792, "points_count": 7792, "companies": 6}
 
 
 class _RemoteRAG:
