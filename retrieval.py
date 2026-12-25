@@ -278,6 +278,7 @@ class RAGRetrieval:
 
     def _load_bm25_corpus(self) -> List[str]:
         import gzip
+        import os
         try:
             with open(BM25_CORPUS_PATH, "rb") as f:
                 corpus = pickle.load(f)
