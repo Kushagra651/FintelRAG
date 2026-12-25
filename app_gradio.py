@@ -109,8 +109,17 @@ def run_query(query: str):
     if not query or not query.strip():
         return "<div class='answer-block'>Enter a question about the indexed SEC 10-K filings.</div>", ""
 
-    rag = get_rag()
-    result = rag.query(query.strip())
+    try:
+        rag = get_rag()
+        result = rag.query(query.strip())
+    except Exception as exc:
+        return (
+            f"<div class='answer-block' style='border-left-color:#EF4444;'>"
+            f"<div class='answer-header' style='color:#EF4444;'>Runtime Error</div>"
+            f"<div>{type(exc).__name__}: {exc}</div>"
+            f"</div>",
+            "",
+        )
     answer = format_citations(result.get("answer", "No answer generated."))
     model_used = result.get("model_used", GROQ_MODEL)
     grounding = result.get("citation_grounding_rate", 1.0)
@@ -139,7 +148,23 @@ def run_query(query: str):
     return answer_html, sources_md
 
 
-with gr.Blocks(css=CUSTOM_CSS, title="FintelRAG") as demo:
+theme = gr.themes.Base(
+    primary_hue="sky",
+    neutral_hue="slate",
+).set(
+    body_background_fill="#0A0C10",
+    body_text_color="#E2E8F0",
+    block_background_fill="#111827",
+    block_border_color="#1E2530",
+    block_label_text_color="#64748B",
+    input_background_fill="#111827",
+    input_border_color="#1E2530",
+    button_primary_background_fill="#38BDF8",
+    button_primary_background_fill_hover="#7DD3FC",
+    button_primary_text_color="#0A0C10",
+)
+
+with gr.Blocks(css=CUSTOM_CSS, theme=theme, title="FintelRAG") as demo:
     gr.HTML(
         f"""
         <div class="hero-box">
