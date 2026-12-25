@@ -1,6 +1,9 @@
 import re
+import time
 import gradio as gr
 import spaces
+from fastapi import FastAPI
+from pydantic import BaseModel
 
 from config import COMPANY_LIST, GROQ_MODEL, GROQ_SYNTHESIS_MODEL, RERANKER_TOP_K
 from retrieval import RAGRetrieval
@@ -208,4 +211,20 @@ with gr.Blocks(css=CUSTOM_CSS, theme=theme, title="FintelRAG") as demo:
 
 
 if __name__ == "__main__":
-    demo.launch()
+    api = FastAPI(title="FintelRAG API")
+
+    class QueryRequest(BaseModel):
+        query: str
+
+    @api.get("/health")
+    def health():
+        return {"status": "ok"}
+
+    @api.post("/api/query")
+    def api_query(req: QueryRequest):
+        rag = get_rag()
+        return rag.query(req.query.strip())
+
+    app = gr.mount_gradio_app(api, demo, path="/")
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=7860)

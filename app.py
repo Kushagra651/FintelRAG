@@ -161,9 +161,36 @@ html, body, [data-testid="stAppViewContainer"] {
 """, unsafe_allow_html=True)
 
 
+class _RemoteRAG:
+    def __init__(self, base_url: str):
+        self.endpoint = base_url.rstrip("/") + "/api/query"
+
+    def query(self, question: str, filters=None, top_k=None):
+        import json
+        import urllib.request
+        payload = json.dumps({"query": question}).encode("utf-8")
+        req = urllib.request.Request(
+            self.endpoint,
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+
+
 # ── Init — cached so BM25 corpus loads once per session ──────────────────────
 @st.cache_resource(show_spinner="Initialising pipeline…")
-def _init_rag(use_groq: bool) -> RAGRetrieval:
+def _init_rag(use_groq: bool):
+    import os
+    backend_url = os.getenv("BACKEND_URL", "").strip()
+    if not backend_url:
+        try:
+            backend_url = str(st.secrets.get("BACKEND_URL", "")).strip()
+        except Exception:
+            backend_url = ""
+    if backend_url:
+        return _RemoteRAG(backend_url)
     # Cache key includes use_groq — switching backend creates a new instance.
     return RAGRetrieval(use_groq=use_groq)
 
