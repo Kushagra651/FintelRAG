@@ -277,6 +277,7 @@ class RAGRetrieval:
         self._verify_llm()
 
     def _load_bm25_corpus(self) -> List[str]:
+        import gzip
         try:
             with open(BM25_CORPUS_PATH, "rb") as f:
                 corpus = pickle.load(f)
@@ -284,6 +285,13 @@ class RAGRetrieval:
             print(f"✅ BM25 corpus loaded — {len(corpus)} chunks")
             return corpus
         except FileNotFoundError:
+            gz_path = BM25_CORPUS_PATH + ".gz"
+            if os.path.exists(gz_path):
+                with gzip.open(gz_path, "rb") as f:
+                    corpus = pickle.load(f)
+                self.qdrant.init_bm25(corpus)
+                print(f"✅ BM25 corpus loaded (gz) — {len(corpus)} chunks")
+                return corpus
             print("⚠️  bm25_corpus.pkl not found — run set_up.py first")
             return []
 
