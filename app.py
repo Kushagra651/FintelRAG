@@ -162,30 +162,59 @@ html, body, [data-testid="stAppViewContainer"] {
 
 
 class _RemoteQdrant:
+    def __init__(self, base_url: str):
+        self.health_url = base_url.rstrip("/") + "/health"
+
     def get_stats(self):
+        import json
+        import urllib.request
+        try:
+            with urllib.request.urlopen(self.health_url, timeout=10) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                if isinstance(data, dict) and "stats" in data:
+                    return data["stats"]
+        except Exception:
+            pass
         return {"total_points": 7792, "total_chunks": 7792, "points_count": 7792, "companies": 6}
 
 
 class _RemoteRAG:
     def __init__(self, base_url: str):
         self.endpoint = base_url.rstrip("/") + "/api/query"
-        self.qdrant = _RemoteQdrant()
+        self.qdrant = _RemoteQdrant(base_url)
 
-    def query(self, question: str, filters=None, top_k=None):
+    def _post(self, payload: dict):
         import json
+        import urllib.error
         import urllib.request
-        payload = json.dumps({"query": question}).encode("utf-8")
+        data = json.dumps(payload).encode("utf-8")
         req = urllib.request.Request(
             self.endpoint,
-            data=payload,
+            data=data,
             headers={"Content-Type": "application/json"},
             method="POST",
         )
-        with urllib.request.urlopen(req, timeout=120) as resp:
-            return json.loads(resp.read().decode("utf-8"))
+        try:
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            body = e.read().decode("utf-8", errors="replace")
+            raise RuntimeError(f"Backend HTTP {e.code}: {body}") from e
+
+    def query(self, question: str, filters=None, top_k=None):
+        return self._post({
+            "query": question,
+            "use_decomposition": False,
+            "filters": filters,
+            "top_k": top_k,
+        })
 
     def query_with_decomposition(self, question: str, top_k=None):
-        return self.query(question, top_k=top_k)
+        return self._post({
+            "query": question,
+            "use_decomposition": True,
+            "top_k": top_k,
+        })
 
 
 # ── Init — cached so BM25 corpus loads once per session ──────────────────────

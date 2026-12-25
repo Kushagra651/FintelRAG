@@ -211,19 +211,35 @@ with gr.Blocks(css=CUSTOM_CSS, theme=theme, title="FintelRAG") as demo:
 
 
 if __name__ == "__main__":
+    from typing import Any, Dict, Optional
+    from fastapi.responses import JSONResponse
+
     api = FastAPI(title="FintelRAG API")
 
     class QueryRequest(BaseModel):
         query: str
+        use_decomposition: bool = True
+        filters: Optional[Dict[str, Any]] = None
+        top_k: Optional[int] = None
 
     @api.get("/health")
     def health():
-        return {"status": "ok"}
+        try:
+            rag = get_rag()
+            return {"status": "ok", "stats": rag.qdrant.get_stats()}
+        except Exception as exc:
+            return JSONResponse(status_code=500, content={"status": "error", "error": f"{type(exc).__name__}: {exc}"})
 
     @api.post("/api/query")
     def api_query(req: QueryRequest):
-        rag = get_rag()
-        return rag.query(req.query.strip())
+        try:
+            rag = get_rag()
+            q = req.query.strip()
+            if req.use_decomposition:
+                return rag.query_with_decomposition(question=q, top_k=req.top_k)
+            return rag.query(question=q, filters=req.filters, top_k=req.top_k)
+        except Exception as exc:
+            return JSONResponse(status_code=500, content={"error": f"{type(exc).__name__}: {exc}"})
 
     app = gr.mount_gradio_app(api, demo, path="/")
     import uvicorn
