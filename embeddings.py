@@ -9,7 +9,7 @@ class EmbeddingGenerator:
     def __init__(self, model: str = EMBEDDING_MODEL):
         hf_model = "nomic-ai/nomic-embed-text-v1.5" if model == "nomic-embed-text" else model
         self.model_name = hf_model
-        self.model = SentenceTransformer(hf_model, trust_remote_code=True)
+        self.model = SentenceTransformer(hf_model, device="cpu", trust_remote_code=True)
 
     def generate_embedding(self, text: str) -> List[float]:
         """Generate embedding for a single text."""
