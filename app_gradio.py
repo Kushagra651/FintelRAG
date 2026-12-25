@@ -239,7 +239,11 @@ if __name__ == "__main__":
                 return rag.query_with_decomposition(question=q, top_k=req.top_k)
             return rag.query(question=q, filters=req.filters, top_k=req.top_k)
         except Exception as exc:
-            return JSONResponse(status_code=500, content={"error": f"{type(exc).__name__}: {exc}"})
+            import traceback
+            return JSONResponse(
+                status_code=500,
+                content={"error": f"{type(exc).__name__}: {exc}", "traceback": traceback.format_exc()},
+            )
 
     app = gr.mount_gradio_app(api, demo, path="/")
     import uvicorn
