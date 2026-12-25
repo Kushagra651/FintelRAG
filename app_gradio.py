@@ -1,5 +1,6 @@
 import re
 import gradio as gr
+import spaces
 
 from config import COMPANY_LIST, GROQ_MODEL, GROQ_SYNTHESIS_MODEL, RERANKER_TOP_K
 from retrieval import RAGRetrieval
@@ -99,6 +100,7 @@ def format_citations(text: str) -> str:
     )
 
 
+@spaces.GPU
 def run_query(query: str):
     if not query or not query.strip():
         return "<div class='answer-block'>Enter a question about the indexed SEC 10-K filings.</div>", ""
