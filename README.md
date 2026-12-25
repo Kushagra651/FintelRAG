@@ -1,3 +1,14 @@
+---
+title: FintelRAG
+emoji: ⬡
+colorFrom: blue
+colorTo: slate
+sdk: gradio
+sdk_version: 4.44.0
+app_file: app_gradio.py
+pinned: false
+---
+
 # FintelRAG — Financial Document Intelligence Platform
 
 > Privacy-first RAG system over SEC 10-K filings. Section-aware & table-preserving chunking, dynamic company query routing, hybrid BM25+dense retrieval with RRF fusion, hybrid LLM + lexical/fiscal-year reranking, and deterministic citation grounding — running locally over Qdrant and Ollama with zero cloud document storage.
@@ -42,7 +53,7 @@ Dynamic Regex Company Detection (~0 ms) ──▶ Auto-discovers all folders in 
   │   (skips LLM router on ~70%+ single-company queries; falls back deterministically if offline)
   ▼
 Parallel Company-Scoped Hybrid Search (ThreadPoolExecutor)
-  ├── Dense pass    (nomic-embed-text 768-dim via local Ollama, cosine)
+  ├── Dense pass    (nomic-embed-text-v1.5 768-dim via sentence-transformers, cosine)
   └── Sparse pass   (BM25Okapi token-level TF-IDF weights + possessive/FY query normalization)
        │
        ▼
@@ -100,23 +111,21 @@ Prompt rules alone cannot guarantee zero citation hallucinations: smaller LLMs o
 
 ## Quickstart & Testing
 
-**Requirements:** Python 3.10+, local [Ollama](https://ollama.com) running `nomic-embed-text`, and `GROQ_API_KEY` (plus optional `GEMINI_API_KEY` failover) in `.env`.
+**Requirements:** Python 3.10+, `GROQ_API_KEY` (plus optional `GEMINI_API_KEY` failover) in `.env`. Dense embeddings run on CPU via `sentence-transformers` (`nomic-ai/nomic-embed-text-v1.5`).
 
 ```bash
 # 1. Install dependencies
 pip install -r requirements.txt
 
-# 2. Pull local embedding model
-ollama pull nomic-embed-text
-
-# 3. Run offline unit & hybrid-retrieval test suite (7 tests, no API/Ollama needed)
+# 2. Run offline unit & hybrid-retrieval test suite (7 tests, no API needed)
 pytest -v
 
-# 4. Index all 10-K PDFs in data/<company>/ (batch-embeds via Ollama /api/embed)
+# 3. Index all 10-K PDFs in data/<company>/
 python set_up.py
 
-# 5. Launch Streamlit analyst UI
-streamlit run app.py
+# 4. Launch Gradio or Streamlit analyst UI
+python app_gradio.py
+# or: streamlit run app.py
 ```
 
 ### Running the 50-Question Benchmark
