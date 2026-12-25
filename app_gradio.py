@@ -101,6 +101,10 @@ def format_citations(text: str) -> str:
 
 
 @spaces.GPU
+def _gpu_noop():
+    return None
+
+
 def run_query(query: str):
     if not query or not query.strip():
         return "<div class='answer-block'>Enter a question about the indexed SEC 10-K filings.</div>", ""
